@@ -287,6 +287,12 @@ MoveMarioAndCollide:
 ; Regs    : None changed
 ; ------------------------------------------------------------
 OnHeadHitBlock:
+        push bp
+        mov bp, sp
+        push word [bp+6]
+        push word [bp+4]
+        call HandleHeadHitBlock
+        pop bp
         ret 4
 
 ; ------------------------------------------------------------

@@ -54,3 +54,10 @@ enemies:    times (MAX_ENEMIES * EN_SIZE) db 0
 
 ; ---- Stomp chain points table (Section 5.4, Phase 2 - Rayan) ----
 stomp_table: dw 100, 200, 400, 500, 800, 1000, 2000, 4000, 5000, 8000
+
+; ---- Mushroom power-up state (Module 12, Phase 4 - Armaghan) ----
+mush_active:    db 0                ; 1 = active on map, 0 = inactive
+mush_x:         dw 0                ; 8.8 fixed-point world x
+mush_y:         dw 0                ; 8.8 fixed-point world y
+mush_vx:        dw MUSH_SPD         ; 8.8 horizontal velocity
+mush_vy:        dw 0                ; 8.8 vertical velocity

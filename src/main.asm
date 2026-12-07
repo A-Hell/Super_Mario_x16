@@ -86,6 +86,7 @@ start:
 %include "camera.inc"
 %include "physics.inc"
 %include "collide.inc"
+%include "items.inc"
 %include "keyboard.inc"
 %include "timer.inc"
 %include "mod13hud.inc"
