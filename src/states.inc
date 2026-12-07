@@ -344,13 +344,20 @@ StateWin:
         ja .walk_castle
 
         ; Slide down flag pole to row 9 ground (feet at y = 160)
+        cmp word [flag_y], 128
+        jge .slide_mario
+        add word [flag_y], 5
+        cmp word [flag_y], 128
+        jle .slide_mario
+        mov word [flag_y], 128
+.slide_mario:
         call GetMarioHeight
         mov bx, 160
         sub bx, ax                  ; target top y
         mov ax, [my_int]
         cmp ax, bx
         jge .draw
-        add ax, 4
+        add ax, 5
         cmp ax, bx
         jle .set_y
         mov ax, bx
@@ -448,6 +455,7 @@ ResetLevel:
         mov byte [stomp_chain], 0
         mov byte [mush_active], 0
         mov byte [pop_coin_timer], 0
+        mov word [flag_y], 36
         mov byte [mario_dead], 0
         mov byte [pit_fell], 0
         mov byte [flag_touched], 0

@@ -42,6 +42,41 @@ DrawChar:
         mov si, font_8x8
         add si, ax
 
+        ; Fast direct write when character is fully on screen (0..312, 0..192)
+        cmp word [bp+10], SCREEN_W - 8
+        ja .slow
+        cmp word [bp+8], SCREEN_H - 8
+        ja .slow
+
+        push es
+        mov ax, [drawseg]
+        mov es, ax
+        mov di, [bp+8]
+        mov ax, di
+        shl di, 8
+        shl ax, 6
+        add di, ax                  ; DI = y * 320
+        add di, [bp+10]             ; + x
+        mov al, [bp+4]              ; AL = colour
+        mov dx, 8
+.frow:
+        mov bl, [si]
+        inc si
+        mov cx, 8
+.fcol:
+        shl bl, 1
+        jnc .fskip
+        mov [es:di], al
+.fskip:
+        inc di
+        loop .fcol
+        add di, 312                 ; next row (320 - 8)
+        dec dx
+        jnz .frow
+        pop es
+        jmp .done_char
+
+.slow:
         mov dx, [bp+8]              ; DX = current pixel y
         mov cx, 8                   ; 8 rows per character
 .row:
@@ -65,6 +100,7 @@ DrawChar:
         inc dx                      ; next row
         loop .row
 
+.done_char:
         pop di
         pop si
         pop dx

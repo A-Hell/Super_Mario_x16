@@ -107,7 +107,47 @@ DrawSprite:
         jz near .start
         test word [frame], 2
         jnz near .done
-.start: mov si, [bp+6]
+.start:
+        ; Fast direct path when flags == 0 and sprite is fully inside 320x200
+        cmp word [bp+4], 0
+        jne near .slow
+        cmp word [bp+10], SCREEN_W - 16
+        ja near .slow
+        cmp word [bp+8], SCREEN_H - 16
+        ja near .slow
+
+        push di
+        push es
+        mov ax, [drawseg]
+        mov es, ax
+        mov di, [bp+8]
+        mov ax, di
+        shl di, 8
+        shl ax, 6
+        add di, ax                  ; DI = y * 320
+        add di, [bp+10]             ; + x
+        mov si, [bp+6]
+        cld
+        mov dx, 16
+.frow:
+        mov cx, 16
+.fcol:
+        lodsb
+        test al, al
+        jz .fskip
+        mov [es:di], al
+.fskip:
+        inc di
+        loop .fcol
+        add di, 304                 ; next row (320 - 16)
+        dec dx
+        jnz .frow
+        pop es
+        pop di
+        jmp near .done
+
+.slow:
+        mov si, [bp+6]
         mov dx, [bp+8]
         mov cx, 16
 .row:
@@ -135,9 +175,9 @@ DrawSprite:
         pop bp
         ret 8
 
-; ---- sprite data ----
-spr_chars:  db '.KRBSNYWG'
-spr_cols:   db 0, COL_BLACK, COL_RED, COL_BLUE, 12, COL_BROWN, COL_YELLOW, COL_WHITE, COL_GREEN
+; ---- sprite & tile data ----
+spr_chars:  db '.KRBSNYWGLDA'
+spr_cols:   db 0, COL_BLACK, COL_RED, COL_BLUE, 12, COL_BROWN, COL_YELLOW, COL_WHITE, COL_GREEN, COL_LGREEN, COL_DGRAY, COL_LGRAY
 
 spr_start:
 spr_mario_stand:
@@ -294,22 +334,22 @@ spr_coin:
         db '................'
         db '................'
 spr_flag:
-        db '.......GG.......'
-        db '......GGGG......'
-        db '.....GGGGGG.....'
-        db '....GGGGGGGG....'
-        db '...GGGGGGGGGG...'
-        db '....GGGGGGGG....'
-        db '.....GGGGGG.....'
-        db '......GGGG......'
-        db '.......GG.......'
-        db '.......GG.......'
-        db '.......GG.......'
-        db '.......GG.......'
-        db '.......GG.......'
-        db '.......GG.......'
-        db '.......GG.......'
-        db '.......GG.......'
+        db '................'
+        db '.............WW.'
+        db '...........GGGG.'
+        db '.........GGGGGG.'
+        db '.......GGGGWGGG.'
+        db '.....GGGGWWGGGG.'
+        db '...GGGGGGGGGGGG.'
+        db '.GGGGGGGGGGGGGG.'
+        db '...GGGGGGGGGGGG.'
+        db '.....GGGGGGGGGG.'
+        db '.......GGGGGGGG.'
+        db '.........GGGGGG.'
+        db '...........GGGG.'
+        db '.............GG.'
+        db '................'
+        db '................'
 spr_coin_spin:
         db '................'
         db '................'
@@ -327,4 +367,191 @@ spr_coin_spin:
         db '.......KK.......'
         db '................'
         db '................'
+tile_ground:
+        db 'LLLLLLLLLLLLLLLL'
+        db 'LLGLLLGLLLGLLLGL'
+        db 'GGGGGGGGGGGGGGGG'
+        db 'KGGKGGKGGKGGKGGK'
+        db 'NNKNNNNNNKNNNNNN'
+        db 'NNNNNSNNNNNNNSNN'
+        db 'NNSNNNNNNNNKNNNN'
+        db 'NNNNNDNNNNNNNNNN'
+        db 'NKNNNNNNNSNNNNKN'
+        db 'NNNNNNNNNNNNNNNN'
+        db 'NNNSNNNNNNNNKNNN'
+        db 'NNNNNNKNNNNNNNNN'
+        db 'NNNNNNNNNDNNNNNN'
+        db 'NKNNNNNNNNNNNSNN'
+        db 'NNNNNSNNNNNNNNNN'
+        db 'NNNNNNNNKNNNNNNN'
+tile_brick:
+        db 'SSSSSSSSSSSSSSSS'
+        db 'RRRRRRRKRRRRRRRK'
+        db 'RRRRRRRKRRRRRRRK'
+        db 'KKKKKKKKKKKKKKKK'
+        db 'SSSKSSSSSSSSSSSK'
+        db 'RRRKRRRRRRRRRRRK'
+        db 'RRRKRRRRRRRRRRRK'
+        db 'KKKKKKKKKKKKKKKK'
+        db 'SSSSSSSSSSSSSSSS'
+        db 'RRRRRRRKRRRRRRRK'
+        db 'RRRRRRRKRRRRRRRK'
+        db 'KKKKKKKKKKKKKKKK'
+        db 'SSSKSSSSSSSSSSSK'
+        db 'RRRKRRRRRRRRRRRK'
+        db 'RRRKRRRRRRRRRRRK'
+        db 'KKKKKKKKKKKKKKKK'
+tile_qblock:
+        db 'KKKKKKKKKKKKKKKK'
+        db 'KYYYYYYYYYYYYYYK'
+        db 'KYKYYYYYYYYYYKYK'
+        db 'KYYYYKKKKKKYYYYK'
+        db 'KYYYKKWWWWKKYYYK'
+        db 'KYYYKKWNWWKKYYYK'
+        db 'KYYYYYNNWWKKYYYK'
+        db 'KYYYYYYWWKKYYYYK'
+        db 'KYYYYYYWWKYYYYYK'
+        db 'KYYYYYYNNYYYYYYK'
+        db 'KYYYYYYWWYYYYYYK'
+        db 'KYYYYYYWWYYYYYYK'
+        db 'KYYYYYYNNYYYYYYK'
+        db 'KYKYYYYYYYYYYKYK'
+        db 'KYYYYYYYYYYYYYYK'
+        db 'KKKKKKKKKKKKKKKK'
+tile_empty:
+        db 'KKKKKKKKKKKKKKKK'
+        db 'KAAAAAAAAAAAAAAK'
+        db 'KAKDDDDDDDDDDKDK'
+        db 'KADDDDDDDDDDDDDK'
+        db 'KADDDDDDDDDDDDDK'
+        db 'KADDDDDDDDDDDDDK'
+        db 'KADDDDDDDDDDDDDK'
+        db 'KADDDDDDDDDDDDDK'
+        db 'KADDDDDDDDDDDDDK'
+        db 'KADDDDDDDDDDDDDK'
+        db 'KADDDDDDDDDDDDDK'
+        db 'KADDDDDDDDDDDDDK'
+        db 'KADDDDDDDDDDDDDK'
+        db 'KAKDDDDDDDDDDKDK'
+        db 'KDDDDDDDDDDDDDDK'
+        db 'KKKKKKKKKKKKKKKK'
+tile_pipe_tl:
+        db 'KKKKKKKKKKKKKKKK'
+        db 'KLLLLLLLLLLLLLLL'
+        db 'KGLLGGGLLLGGGGGG'
+        db 'KGLLGGGLLLGGGGGG'
+        db 'KGLLGGGLLLGGGGGG'
+        db 'KGLLGGGLLLGGGGGG'
+        db 'KGLLGGGLLLGGGGGG'
+        db 'KGLLGGGLLLGGGGGG'
+        db 'KGLLGGGLLLGGGGGG'
+        db 'KGLLGGGLLLGGGGGG'
+        db 'KGLLGGGLLLGGGGGG'
+        db 'KGLLGGGLLLGGGGGG'
+        db 'KGLLGGGLLLGGGGGG'
+        db 'KGGGGGGGGGGGGGGG'
+        db 'KKKKKKKKKKKKKKKK'
+        db '..KGGLLGGGLLLGGG'
+tile_pipe_tr:
+        db 'KKKKKKKKKKKKKKKK'
+        db 'LLLLLLLLLLLLLLGK'
+        db 'GGGGGGGGGGGGGGDK'
+        db 'GGGGGGGGGGGGGGDK'
+        db 'GGGGGGGGGGGGGGDK'
+        db 'GGGGGGGGGGGGGGDK'
+        db 'GGGGGGGGGGGGGGDK'
+        db 'GGGGGGGGGGGGGGDK'
+        db 'GGGGGGGGGGGGGGDK'
+        db 'GGGGGGGGGGGGGGDK'
+        db 'GGGGGGGGGGGGGGDK'
+        db 'GGGGGGGGGGGGGGDK'
+        db 'GGGGGGGGGGGGGGDK'
+        db 'GGGGGGGGGGGGDDDK'
+        db 'KKKKKKKKKKKKKKKK'
+        db 'GGGGGGGGGGGGDK..'
+tile_pipe_bl:
+        db '..KGGLLGGGLLLGGG'
+        db '..KGGLLGGGLLLGGG'
+        db '..KGGLLGGGLLLGGG'
+        db '..KGGLLGGGLLLGGG'
+        db '..KGGLLGGGLLLGGG'
+        db '..KGGLLGGGLLLGGG'
+        db '..KGGLLGGGLLLGGG'
+        db '..KGGLLGGGLLLGGG'
+        db '..KGGLLGGGLLLGGG'
+        db '..KGGLLGGGLLLGGG'
+        db '..KGGLLGGGLLLGGG'
+        db '..KGGLLGGGLLLGGG'
+        db '..KGGLLGGGLLLGGG'
+        db '..KGGLLGGGLLLGGG'
+        db '..KGGLLGGGLLLGGG'
+        db '..KGGLLGGGLLLGGG'
+tile_pipe_br:
+        db 'GGGGGGGGGGGGDK..'
+        db 'GGGGGGGGGGGGDK..'
+        db 'GGGGGGGGGGGGDK..'
+        db 'GGGGGGGGGGGGDK..'
+        db 'GGGGGGGGGGGGDK..'
+        db 'GGGGGGGGGGGGDK..'
+        db 'GGGGGGGGGGGGDK..'
+        db 'GGGGGGGGGGGGDK..'
+        db 'GGGGGGGGGGGGDK..'
+        db 'GGGGGGGGGGGGDK..'
+        db 'GGGGGGGGGGGGDK..'
+        db 'GGGGGGGGGGGGDK..'
+        db 'GGGGGGGGGGGGDK..'
+        db 'GGGGGGGGGGGGDK..'
+        db 'GGGGGGGGGGGGDK..'
+        db 'GGGGGGGGGGGGDK..'
+tile_stair:
+        db 'WWWWWWWWWWWWWWWK'
+        db 'WAAAAAAAAAAAAADK'
+        db 'WAKKKKKKKKKKKKDK'
+        db 'WAKAAAAAAAAAADAK'
+        db 'WAKAAAAAAAAAADAK'
+        db 'WAKAAAAAAAAAADAK'
+        db 'WAKAAAAAAAAAADAK'
+        db 'WAKAAAAAAAAAADAK'
+        db 'WAKAAAAAAAAAADAK'
+        db 'WAKAAAAAAAAAADAK'
+        db 'WAKAAAAAAAAAADAK'
+        db 'WAKAAAAAAAAAADAK'
+        db 'WAKAAAAAAAAAADAK'
+        db 'WAKDDDDDDDDDDDAK'
+        db 'WDDDDDDDDDDDDDDK'
+        db 'KKKKKKKKKKKKKKKK'
+tile_pole:
+        db '......KWWK......'
+        db '......KWWK......'
+        db '......KWWK......'
+        db '......KWWK......'
+        db '......KWWK......'
+        db '......KWWK......'
+        db '......KWWK......'
+        db '......KWWK......'
+        db '......KWWK......'
+        db '......KWWK......'
+        db '......KWWK......'
+        db '......KWWK......'
+        db '......KWWK......'
+        db '......KWWK......'
+        db '......KWWK......'
+        db '......KWWK......'
+tile_pole_top:
+        db '.....KYYYYK.....'
+        db '....KYYWWYYK....'
+        db '....KYYYYYYK....'
+        db '....KYYYYDDK....'
+        db '.....KYYYYK.....'
+        db '......KKKK......'
+        db '......KWWK......'
+        db '......KWWK......'
+        db '......KWWK......'
+        db '......KWWK......'
+        db '......KWWK......'
+        db '......KWWK......'
+        db '......KWWK......'
+        db '......KWWK......'
+        db '......KWWK......'
+        db '......KWWK......'
 spr_end:

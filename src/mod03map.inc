@@ -134,7 +134,44 @@ IsSolid:
 .o:     pop bp
         ret 4
 
-; DrawTile(x, y, code) : a 16x16 square in the colour of the tile type
+; DrawFastTile(x, y, spr_addr) : fast rep movsw copy for unclipped opaque 16x16 tiles
+; Inputs: [bp+8]=x (0..304) [bp+6]=y (0..184) [bp+4]=16x16 bitmap address
+DrawFastTile:
+        push bp
+        mov bp, sp
+        push ax
+        push cx
+        push dx
+        push si
+        push di
+        push es
+        mov ax, [drawseg]
+        mov es, ax
+        mov di, [bp+6]
+        mov ax, di
+        shl di, 8
+        shl ax, 6
+        add di, ax                  ; y * 320
+        add di, [bp+8]              ; + x
+        mov si, [bp+4]
+        cld
+        mov dx, 16
+.row:
+        mov cx, 8                   ; 8 words = 16 pixels
+        rep movsw
+        add di, 304                 ; next row (320 - 16)
+        dec dx
+        jnz .row
+        pop es
+        pop di
+        pop si
+        pop dx
+        pop cx
+        pop ax
+        pop bp
+        ret 6
+
+; DrawTile(x, y, code) : textured 16x16 tile sprite for codes 1..12
 ; Inputs: [bp+8]=x (may be negative) [bp+6]=y [bp+4]=code (0..12)
 DrawTile:
         push bp
@@ -142,23 +179,46 @@ DrawTile:
         push ax
         push bx
         mov bx, [bp+4]
+        cmp bx, 1
+        jb near .done
+        cmp bx, 12
+        ja near .done
         cmp bx, 11                  ; tile 11 = spinning Coin sprite
         je .draw_coin
-        mov al, [tile_colour+bx]
-        xor ah, ah
+        cmp bx, 12                  ; tile 12 = Flag pole (top finial at y=32)
+        jne .lookup
+        cmp word [bp+6], 32
+        jne .lookup
+        mov ax, tile_pole_top
+        jmp .draw_spr
+.lookup:
+        shl bx, 1
+        mov ax, [tile_spr_table + bx]
+        ; Fast path for unclipped opaque tiles (1..5 and 10)
+        cmp word [bp+4], 5
+        jbe .chk_bounds
+        cmp word [bp+4], 10
+        jne .draw_spr
+.chk_bounds:
+        cmp word [bp+8], 0
+        jl .draw_spr
+        cmp word [bp+8], SCREEN_W - 16
+        jg .draw_spr
+        cmp word [bp+6], 0
+        jl .draw_spr
+        cmp word [bp+6], SCREEN_H - 16
+        jg .draw_spr
         push word [bp+8]
         push word [bp+6]
-        push word 16
-        push word 16
         push ax
-        call FillRect
+        call DrawFastTile
         jmp .done
 .draw_coin:
         mov ax, spr_coin
         test byte [frame], 4
-        jz .coin_spr
+        jz .draw_spr
         mov ax, spr_coin_spin
-.coin_spr:
+.draw_spr:
         push word [bp+8]
         push word [bp+6]
         push ax
@@ -189,7 +249,7 @@ DrawMap:
 .col:
         cmp si, MAP_W
         jae near .done
-        xor dx, dx                  ; row
+        mov dx, 1                   ; start at row 1 (row 0 is HUD strip)
 .row:
         mov bx, dx
         shl bx, 6
@@ -226,9 +286,21 @@ DrawMap:
         ret 2
 
 ; ---- map data ----
-; colour of each tile code 0..12 (default VGA palette)
-;              sky ground brick ? M empty pipes(4)  stair coin pole
-tile_colour: db 0,  6,    4,   14,14, 8,  2,2,2,2,  7,    14,  10
+; sprite pointer for each tile code 0..12
+tile_spr_table:
+        dw 0                        ; 0: sky
+        dw tile_ground              ; 1: ground
+        dw tile_brick               ; 2: brick
+        dw tile_qblock              ; 3: ? block (coin)
+        dw tile_qblock              ; 4: ? block (mushroom)
+        dw tile_empty               ; 5: empty block
+        dw tile_pipe_tl             ; 6: pipe top-left
+        dw tile_pipe_tr             ; 7: pipe top-right
+        dw tile_pipe_bl             ; 8: pipe body-left
+        dw tile_pipe_br             ; 9: pipe body-right
+        dw tile_stair               ; 10: stair block
+        dw spr_coin                 ; 11: coin (animated above)
+        dw tile_pole                ; 12: flag pole
 charset:    db '.GB?ME[]()Sc|'      ; index = tile code 0..12
 
 ; ---- level map as text (60 x 12). Legend:

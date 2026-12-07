@@ -105,3 +105,4 @@ mush_vy:        dw 0                ; 8.8 vertical velocity
 pop_coin_timer: db 0                ; frames left for block pop-up coin
 pop_coin_x:     dw 0                ; pop-up coin world x (pixels)
 pop_coin_y:     dw 0                ; pop-up coin world y (pixels)
+flag_y:         dw 36               ; flag sprite world y on pole (36..128)

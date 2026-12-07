@@ -37,6 +37,20 @@ DrawEntities:
         push word 0
         call DrawSprite
 
+.chk_flag:
+        ; Draw the flag pennant on the pole (col 57, x = 57*16 - 8 = 904)
+        mov ax, (57 * 16) - 8
+        sub ax, [camera_x]
+        cmp ax, -16
+        jle .chk_mush
+        cmp ax, SCREEN_W
+        jge .chk_mush
+        push ax
+        push word [flag_y]
+        push word spr_flag
+        push word 0
+        call DrawSprite
+
 .chk_mush:
         ; 2. Draw active mushroom item (if on screen)
         cmp byte [mush_active], 1

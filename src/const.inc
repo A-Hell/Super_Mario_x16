@@ -39,7 +39,7 @@ KEY_T       equ 14h                 ; debug key: set time to 5 s
 KEY_C       equ 2Eh                 ; debug key: set coins to 99
 
 ; Sprite constants & flags (Module 4 - Noor)
-SPR_NCHARS  equ 9
+SPR_NCHARS  equ 12
 F_MIRROR    equ 1
 F_STRETCH   equ 2
 F_BLINK     equ 4
@@ -73,11 +73,11 @@ ENS_SLIDE   equ 3
 MAX_SCORE_HI equ 000Fh
 MAX_SCORE_LO equ 423Fh
 
-; Physics constants in 8.8 fixed-point (Appendix A.5, Phase 2 - Armaghan)
+; Physics constants in 8.8 fixed-point (Appendix A.5)
 WALK_ACCEL  equ 0020h               ; 0.125 px/frame
-FRICTION    equ 0040h               ; 0.25 px/frame (scaled for 18.2 Hz)
+FRICTION    equ 0040h               ; 0.25 px/frame (crisp stop at 18.2 Hz)
 MAX_WALK    equ 0180h               ; 1.5 px/frame
-MAX_RUN     equ 0280h               ; 2.5 px/frame
+MAX_RUN     equ 0280h               ; 2.5 px/frame (hold Left Shift)
 GRAVITY     equ 0040h               ; 0.25 px/frame
 JUMP_VEL    equ 0FA80h              ; -5.5 px/frame
 JUMP_CUT    equ 0FE00h              ; -2.0 px/frame
