@@ -48,7 +48,7 @@ HandleHeadHitBlock:
         cmp ax, 2                   ; Brick?
         jne .check_coin_q
         cmp byte [hp], 2            ; only Super Mario breaks bricks
-        jb .done
+        jb near .done
         push word [bp+6]
         push word [bp+4]
         push word 0                 ; becomes sky

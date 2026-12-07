@@ -65,7 +65,7 @@ RunStateMachine:
 
         xor bh, bh
         mov bl, [state]
-        cmp bl, ST_EXIT
+        cmp bl, ST_LVLSEL
         ja .done
         shl bx, 1
         call [state_table + bx]
@@ -84,6 +84,7 @@ state_table:
         dw StateComplete
         dw StateGameOver
         dw StateExit
+        dw StateLevelSelect
 
 ; ------------------------------------------------------------
 ; StateTitle (ST_TITLE = 0)
@@ -125,8 +126,7 @@ StateTitle:
 
         cmp byte [menu_choice], 0
         jne .exit_chosen
-        call NewGame
-        mov byte [state], ST_PLAYING
+        mov byte [state], ST_LVLSEL
         jmp .draw
 
 .exit_chosen:
@@ -134,6 +134,56 @@ StateTitle:
 
 .draw:
         call DrawTitleScreen
+        call FlipIfBuffered
+
+        pop ax
+        ret
+
+; ------------------------------------------------------------
+; StateLevelSelect (ST_LVLSEL = 9)
+; ------------------------------------------------------------
+StateLevelSelect:
+        push ax
+
+        push word KEY_UP
+        push word prev_up
+        call KeyJustPressed
+        test ax, ax
+        jz .chk_down
+        xor byte [lvl_choice], 1
+
+.chk_down:
+        push word KEY_DOWN
+        push word prev_down
+        call KeyJustPressed
+        test ax, ax
+        jz .chk_esc
+        xor byte [lvl_choice], 1
+
+.chk_esc:
+        push word KEY_ESC
+        push word prev_esc
+        call KeyJustPressed
+        test ax, ax
+        jz .chk_enter
+        mov byte [state], ST_TITLE
+        jmp .draw
+
+.chk_enter:
+        push word KEY_ENTER
+        push word prev_enter
+        call KeyJustPressed
+        test ax, ax
+        jz .draw
+
+        mov al, [lvl_choice]
+        inc al                      ; 1 = World 1-1, 2 = World 1-2
+        mov [current_level], al
+        call NewGame
+        mov byte [state], ST_PLAYING
+
+.draw:
+        call DrawLevelSelectScreen
         call FlipIfBuffered
 
         pop ax
@@ -312,6 +362,7 @@ StateDying:
         mov byte [state], ST_LIFELOST
         jmp .done
 .game_over:
+        call SaveHighScore
         mov byte [state], ST_GAMEOVER
 .done:
         pop ax
@@ -390,6 +441,7 @@ StateWin:
         mov [time_bonus], ax
         push ax
         call AddScore
+        call SaveHighScore
         mov byte [state], ST_COMPLETE
         jmp .done
 
@@ -406,6 +458,7 @@ StateWin:
 ; ------------------------------------------------------------
 StateComplete:
         push ax
+        push bx
         call DrawLevelCompleteScreen
         call FlipIfBuffered
 
@@ -414,8 +467,25 @@ StateComplete:
         call KeyJustPressed
         test ax, ax
         jz .done
+
+        cmp byte [current_level], 1
+        jne .back_title
+
+        ; Carry forward score, coins, lives, and hp into World 1-2
+        mov byte [current_level], 2
+        mov bl, [hp]
+        push bx
+        call InitMap
+        call ResetLevel
+        pop bx
+        mov [hp], bl
+        mov byte [state], ST_PLAYING
+        jmp .done
+
+.back_title:
         mov byte [state], ST_TITLE
 .done:
+        pop bx
         pop ax
         ret
 
@@ -482,5 +552,6 @@ NewGame:
         mov word [score_lo], 0
         mov word [score_hi], 0
         mov word [time_bonus], 0
+        call InitMap
         call ResetLevel
         ret

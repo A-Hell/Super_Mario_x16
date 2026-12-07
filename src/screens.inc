@@ -146,6 +146,17 @@ DrawTitleScreen:
         push word COL_YELLOW
         call FillRect
 
+        ; High score banner below menu box
+        push word 96
+        push word 148
+        push word scr_top_score
+        push word COL_YELLOW
+        call DrawText
+        push word 176
+        push word 148
+        push word COL_WHITE
+        call DrawHighScore
+
         ; Decorative Mario and Goomba on ground (y = 160)
         push word 48
         push word 160
@@ -167,6 +178,89 @@ DrawTitleScreen:
         call DrawText
 
         pop dx
+        pop cx
+        pop ax
+        ret
+
+; ------------------------------------------------------------
+; DrawLevelSelectScreen
+; Purpose : Draw the Level Select menu (WORLD 1-1 / WORLD 1-2)
+;           with gold highlight and underline.
+; Inputs  : Reads lvl_choice (0 = World 1-1, 1 = World 1-2)
+; Outputs : None
+; Regs    : None changed
+; ------------------------------------------------------------
+DrawLevelSelectScreen:
+        push ax
+        push cx
+
+        push word COL_BLACK
+        call ClearFrame
+
+        push word 56
+        push word 40
+        push word 208
+        push word 120
+        push word COL_BLACK
+        push word COL_YELLOW
+        call DrawBoxBorder
+
+        push word 112
+        push word 56
+        push word scr_sel_lvl
+        push word COL_YELLOW
+        call DrawText
+
+        ; Option 0: WORLD 1-1
+        mov ax, COL_YELLOW
+        cmp byte [lvl_choice], 0
+        je .l1_col
+        mov ax, COL_WHITE
+.l1_col:
+        push word 124
+        push word 84
+        push word scr_world11
+        push ax
+        call DrawText
+
+        ; Option 1: WORLD 1-2
+        mov ax, COL_YELLOW
+        cmp byte [lvl_choice], 1
+        je .l2_col
+        mov ax, COL_WHITE
+.l2_col:
+        push word 124
+        push word 104
+        push word scr_world12
+        push ax
+        call DrawText
+
+        ; Highlight cursor '>' and underline
+        mov ax, 84
+        cmp byte [lvl_choice], 0
+        je .l_cur
+        mov ax, 104
+.l_cur:
+        push word 108
+        push ax
+        push word '>'
+        push word COL_YELLOW
+        call DrawChar
+
+        add ax, 9
+        push word 124
+        push ax
+        push word 72
+        push word 2
+        push word COL_YELLOW
+        call FillRect
+
+        push word 88
+        push word 136
+        push word scr_esctitle
+        push word COL_LGRAY
+        call DrawText
+
         pop cx
         pop ax
         ret
@@ -219,9 +313,14 @@ DrawLifeLostScreen:
         push word COL_BLACK
         call ClearFrame
 
+        mov ax, scr_world11
+        cmp byte [current_level], 2
+        jne .draw_w
+        mov ax, scr_world12
+.draw_w:
         push word 124
         push word 52
-        push word scr_world11
+        push ax
         push word COL_WHITE
         call DrawText
 
@@ -335,20 +434,35 @@ DrawLevelCompleteScreen:
         push word COL_YELLOW
         call DrawNumber
 
-        ; FINAL SCORE
+        ; FINAL SCORE & HIGH SCORE
         push word 56
-        push word 124
+        push word 122
         push word scr_lbl_final
         push word COL_WHITE
         call DrawText
         push word 172
-        push word 124
+        push word 122
         push word COL_YELLOW
         call DrawScore
 
-        push word 68
-        push word 152
-        push word scr_enter_cont
+        push word 56
+        push word 136
+        push word scr_lbl_hi
+        push word COL_WHITE
+        call DrawText
+        push word 172
+        push word 136
+        push word COL_LGREEN
+        call DrawHighScore
+
+        mov ax, scr_enter_lvl2
+        cmp byte [current_level], 2
+        jne .draw_msg
+        mov ax, scr_enter_cont
+.draw_msg:
+        push word 56
+        push word 154
+        push ax
         push word COL_LGREEN
         call DrawText
 
@@ -383,36 +497,46 @@ DrawGameOverScreen:
         call DrawText
 
         push word 64
-        push word 80
+        push word 74
         push word scr_lbl_final
         push word COL_WHITE
         call DrawText
         push word 176
-        push word 80
+        push word 74
         push word COL_YELLOW
         call DrawScore
 
         push word 64
-        push word 100
+        push word 90
+        push word scr_lbl_hi
+        push word COL_WHITE
+        call DrawText
+        push word 176
+        push word 90
+        push word COL_LGREEN
+        call DrawHighScore
+
+        push word 64
+        push word 108
         push word scr_lbl_coins
         push word COL_WHITE
         call DrawText
         xor ah, ah
         mov al, [coins]
         push word 120
-        push word 100
+        push word 108
         push ax
         push word 2
         push word COL_YELLOW
         call DrawNumber
 
         push word 168
-        push word 100
+        push word 108
         push word scr_lbl_time
         push word COL_WHITE
         call DrawText
         push word 216
-        push word 100
+        push word 108
         push word [game_time]
         push word 3
         push word COL_YELLOW
@@ -437,6 +561,8 @@ scr_paused:      db "PAUSED", 0
 scr_resume:      db "PRESS P TO RESUME", 0
 scr_esctitle:    db "ESC FOR TITLE", 0
 scr_world11:     db "WORLD 1-1", 0
+scr_world12:     db "WORLD 1-2", 0
+scr_sel_lvl:     db "SELECT LEVEL", 0
 scr_livesleft:   db "LIVES LEFT", 0
 scr_lvlcomp:     db "LEVEL COMPLETE!", 0
 scr_gameover:    db "GAME OVER", 0
@@ -445,5 +571,8 @@ scr_lbl_coins:   db "COINS", 0
 scr_lbl_time:    db "TIME", 0
 scr_lbl_bonus:   db "TIME BONUS", 0
 scr_lbl_final:   db "FINAL SCORE", 0
+scr_lbl_hi:      db "HIGH SCORE", 0
+scr_top_score:   db "TOP SCORE", 0
 scr_enter_cont:  db "PRESS ENTER TO CONTINUE", 0
+scr_enter_lvl2:  db "PRESS ENTER FOR WORLD 1-2", 0
 scr_enter_title: db "PRESS ENTER FOR THE TITLE", 0

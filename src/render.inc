@@ -19,13 +19,13 @@ DrawEntities:
 
         ; 1. Draw active pop-up coin from bumped '?' block
         cmp byte [pop_coin_timer], 0
-        je .chk_mush
+        je .chk_flag
         mov ax, [pop_coin_x]
         sub ax, [camera_x]
         cmp ax, -16
-        jle .chk_mush
+        jle .chk_flag
         cmp ax, SCREEN_W
-        jge .chk_mush
+        jge .chk_flag
         mov bx, spr_coin
         test byte [frame], 2
         jz .draw_pop
@@ -273,7 +273,12 @@ DrawBackdrop:
 DrawWorld:
         inc word [frame]
 
-        push word COL_SKY
+        mov ax, COL_SKY
+        cmp byte [current_level], 2
+        jne .clr
+        mov ax, COL_BLUE            ; night sky for World 1-2
+.clr:
+        push ax
         call ClearFrame
 
         call DrawBackdrop

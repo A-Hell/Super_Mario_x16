@@ -98,3 +98,4 @@ ST_WIN      equ 5
 ST_COMPLETE equ 6
 ST_GAMEOVER equ 7
 ST_EXIT     equ 8
+ST_LVLSEL   equ 9

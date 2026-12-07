@@ -33,6 +33,8 @@ score_lo:   dw 0                    ; 32-bit score low word (max 999,999)
 score_hi:   dw 0                    ; 32-bit score high word
 state:      db 0
 menu_choice: db 0                   ; 0 = START GAME, 1 = EXIT (Phase 3 - Rayan)
+lvl_choice:  db 0                   ; 0 = World 1-1, 1 = World 1-2 (Level Select)
+current_level: db 1                 ; active level (1 or 2)
 time_bonus:  dw 0                   ; level complete time*50 bonus (Phase 3 - Rayan)
 state_timer: dw 0                   ; frame counter for timed states (Phase 5 - Rayan)
 prev_up:     db 0                   ; edge-trigger state for Up arrow
@@ -91,6 +93,35 @@ enemies_init:
         ; 6..7: unused slots
         times (2 * EN_SIZE) db 0
 
+; World 1-2 initial enemy layout (4 Goombas, 2 Koopas, 2 empty slots)
+enemies_init_2:
+        ; 0: Goomba at col 8
+        db ENT_GOOMBA, ENS_IDLE
+        dw 128, 144, GOOMBA_SPD, 0
+        db 0, 0, 0, 0, 0, 0
+        ; 1: Goomba at col 20
+        db ENT_GOOMBA, ENS_IDLE
+        dw 320, 144, GOOMBA_SPD, 0
+        db 0, 0, 0, 0, 0, 0
+        ; 2: Koopa at col 26
+        db ENT_KOOPA, ENS_IDLE
+        dw 416, 144, KOOPA_SPD, 0
+        db 0, 0, 0, 0, 0, 0
+        ; 3: Goomba at col 35
+        db ENT_GOOMBA, ENS_IDLE
+        dw 560, 144, GOOMBA_SPD, 0
+        db 0, 0, 0, 0, 0, 0
+        ; 4: Koopa at col 39
+        db ENT_KOOPA, ENS_IDLE
+        dw 624, 144, KOOPA_SPD, 0
+        db 0, 0, 0, 0, 0, 0
+        ; 5: Goomba at col 42
+        db ENT_GOOMBA, ENS_IDLE
+        dw 672, 144, GOOMBA_SPD, 0
+        db 0, 0, 0, 0, 0, 0
+        ; 6..7: unused slots
+        times (2 * EN_SIZE) db 0
+
 ; ---- Stomp chain points table (Section 5.4, Phase 2 - Rayan) ----
 stomp_table: dw 100, 200, 400, 500, 800, 1000, 2000, 4000, 5000, 8000
 
@@ -116,3 +147,8 @@ popups:         times (POP_MAX * POP_SIZE) db 0
 sfx_timer:      db 0
 sfx_div:        dw 0
 sfx_step:       dw 0
+
+; ---- Saved high score (Bonus: HISCORE.DAT) ----
+hi_lo:          dw 0                ; saved 32-bit high score low word
+hi_hi:          dw 0                ; saved 32-bit high score high word
+hi_file:        db "HISCORE.DAT", 0

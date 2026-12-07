@@ -18,6 +18,10 @@ InitEnemies:
         push ds
         pop es
         mov si, enemies_init
+        cmp byte [current_level], 2
+        jne .copy
+        mov si, enemies_init_2
+.copy:
         mov di, enemies
         mov cx, MAX_ENEMIES * EN_SIZE
         cld
@@ -192,6 +196,23 @@ UpdateEnemies:
         call IsSolid
         test ax, ax
         jz .chk_koopa_edge
+
+        ; Snap enemy X out of solid wall before reversing direction
+        cmp byte [si + EN_DIR], 0
+        je .snap_left
+        mov ax, [si + EN_X]
+        add ax, 15
+        and ax, 0FFF0h
+        sub ax, 16
+        jmp .apply_snap
+.snap_left:
+        mov ax, [si + EN_X]
+        and ax, 0FFF0h
+        add ax, 16
+.apply_snap:
+        mov [si + EN_X], ax
+        mov byte [si + EN_XFRAC], 0
+        mov dx, ax
         xor byte [si + EN_DIR], 1   ; reverse direction
         jmp .move_v
 
@@ -386,6 +407,12 @@ CheckEnemyCollisions:
         jl .kick_done
         mov byte [si + EN_DIR], 0   ; Mario is to the right -> kick left
 .kick_done:
+        ; If Mario was falling onto the shell, give him a bounce to clear it
+        cmp word [mario_vy], 0
+        jle .kick_score
+        mov word [mario_vy], STOMP_VEL
+        mov byte [on_ground], 0
+.kick_score:
         push word 400
         call AddScore
         push word [si + EN_X]

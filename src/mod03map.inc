@@ -15,6 +15,10 @@ InitMap:
         pop es
         cld
         mov si, map_src
+        cmp byte [current_level], 2
+        jne .start_map
+        mov si, map_src_2
+.start_map:
         mov bx, level_orig
         mov dx, MAP_SIZE
 .next:
@@ -322,3 +326,20 @@ map_src:
         db 'GGGGGGGGGG','GGGGGGGGGG','GG','...','GGGGGGGGGG','GGGGG','...','GGGGGGGGGG','GGGGGGG'                       ; 11
         times MAP_SIZE-($-map_src) db 0         ; build error unless exactly 12 rows of 60
         times ($-map_src)-MAP_SIZE db 0
+
+; ---- World 1-2 map as text (60 x 12) ----
+map_src_2:
+        db '..........','..........','..........','..........','..........','..........'     ; 0  HUD row
+        db '..........','..........','..........','..........','..........','..........'     ; 1
+        db '..........','..........','..........','..........','..........','.......','|','..' ; 2  pole top
+        db '..........','..........','..........','..........','..........','.......','|','..' ; 3
+        db '..........','.....BBB..','......?...','..........','..........','.......','|','..' ; 4
+        db '..........','..........','..........','..........','..........','.......','|','..' ; 5
+        db '.....?BBM?','.......ccc','c.........','..BBB?B...','..........','...S','...|..'     ; 6
+        db '..........','..........','...[].....','.........M','?.........','..SS','...|..'     ; 7
+        db '..........','..[].ccc..','...()....c','cc........','....[]....','.SSS','...|..'     ; 8
+        db '..........','..()......','...().....','..........','....()....','SSSS','...S..'     ; 9
+        db 'GGGGGGGGGG','GGGGG','...','GGGGGGGGGG','G','...','GGGGGGGGGG','GGGGGGGGGG','GGGGGGGG' ; 10 ground, pits
+        db 'GGGGGGGGGG','GGGGG','...','GGGGGGGGGG','G','...','GGGGGGGGGG','GGGGGGGGGG','GGGGGGGG' ; 11
+        times MAP_SIZE-($-map_src_2) db 0       ; build error unless exactly 12 rows of 60
+        times ($-map_src_2)-MAP_SIZE db 0

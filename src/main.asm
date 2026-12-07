@@ -15,6 +15,7 @@ start:
         call ResetMap
         call InitEnemies            ; initialize enemy table
         call InitSprites            ; convert ASCII sprites to palette indices
+        call LoadHighScore          ; load saved high score from HISCORE.DAT
         call AllocFrameBuffer       ; reserve off-screen frame buffer (if available)
         call InstallKeyboard        ; hook INT 09h for multi-key input
         call InstallTimer           ; hook INT 1Ch for steady frame timing
@@ -51,6 +52,7 @@ start:
 %include "timer.inc"
 %include "sound.inc"
 %include "mod13hud.inc"
+%include "hiscore.inc"
 %include "screens.inc"
 %include "states.inc"
 %include "data.inc"
