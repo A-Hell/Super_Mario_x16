@@ -1,5 +1,5 @@
-; mod13hud.inc - Module 13 (Phase 1 & 2): Font, text, decimal, and score
-; Procedures: DrawChar, DrawText, DrawNumber, AddScore
+; mod13hud.inc - Module 13 (Phase 1, 2 & 3): Font, text, decimal, score, HUD
+; Procedures: DrawChar, DrawText, DrawNumber, AddScore, DrawScore, DrawHeart, DrawHUD
 ; Data: font_8x8 (8x8 monochrome bitmap font, ASCII 32..90)
 
 ; ------------------------------------------------------------
@@ -198,6 +198,250 @@ AddScore:
         pop ax
         pop bp
         ret 2
+
+; ------------------------------------------------------------
+; DrawScore(x, y, colour)
+; Purpose : Draw 32-bit score (score_hi:score_lo) as 6 zero-padded digits
+;           using two-step 16-bit DIV 10 and stack push/pop.
+; Inputs  : [bp+8]=x, [bp+6]=y, [bp+4]=colour
+; Outputs : None
+; Regs    : None changed
+; ------------------------------------------------------------
+DrawScore:
+        push bp
+        mov bp, sp
+        push ax
+        push bx
+        push cx
+        push dx
+        push si
+        push di
+
+        mov si, [score_hi]          ; SI = high word
+        mov di, [score_lo]          ; DI = low word
+        mov bx, 10                  ; divisor = 10
+        xor cx, cx                  ; CX = digit count
+
+.div_loop:
+        xor dx, dx
+        mov ax, si                  ; divide high word by 10
+        div bx
+        mov si, ax                  ; new high word
+        mov ax, di                  ; divide (remainder_hi : low word) by 10
+        div bx
+        mov di, ax                  ; new low word
+        add dl, '0'                 ; remainder (0..9) -> ASCII
+        push dx
+        inc cx
+        mov ax, si
+        or ax, di
+        jnz .div_loop
+
+.pad_loop:
+        cmp cx, 6                   ; pad to 6 digits
+        jae .draw_loop
+        push word '0'
+        inc cx
+        jmp .pad_loop
+
+.draw_loop:
+        mov si, [bp+8]              ; SI = current x
+.pop_digit:
+        pop ax
+        push si                     ; x
+        push word [bp+6]            ; y
+        push ax                     ; ASCII digit
+        push word [bp+4]            ; colour
+        call DrawChar
+        add si, 8
+        loop .pop_digit
+
+        pop di
+        pop si
+        pop dx
+        pop cx
+        pop bx
+        pop ax
+        pop bp
+        ret 6
+
+; ------------------------------------------------------------
+; DrawHeart(x, y, colour)
+; Purpose : Draw an 8x8 heart icon at (x, y) in the given colour.
+; Inputs  : [bp+8]=x, [bp+6]=y, [bp+4]=colour
+; Outputs : None
+; Regs    : None changed
+; ------------------------------------------------------------
+DrawHeart:
+        push bp
+        mov bp, sp
+        push bx
+        push cx
+        push dx
+        push si
+        push di
+
+        mov si, heart_bmp
+        mov dx, [bp+6]              ; DX = current y
+        mov cx, 8
+.row:
+        mov bl, [si]
+        inc si
+        push cx
+        mov cx, 8
+        mov di, [bp+8]              ; DI = current x
+.col:
+        shl bl, 1
+        jnc .skip
+        push di
+        push dx
+        push word [bp+4]
+        call PutPixel
+.skip:
+        inc di
+        loop .col
+        pop cx
+        inc dx
+        loop .row
+
+        pop di
+        pop si
+        pop dx
+        pop cx
+        pop bx
+        pop bp
+        ret 6
+
+; ------------------------------------------------------------
+; DrawHUD
+; Purpose : Draw the top 16-pixel HUD strip (SCORE, COINS, WORLD,
+;           TIME, LIVES, HEALTH) per Section 5.14.
+; Inputs  : Reads score_hi/lo, coins, game_time, lives, hp
+; Outputs : None
+; Regs    : None changed
+; ------------------------------------------------------------
+DrawHUD:
+        push ax
+
+        ; Black background bar for HUD (row 0 = top 16 pixels)
+        push word 0
+        push word 0
+        push word SCREEN_W
+        push word 16
+        push word COL_BLACK
+        call FillRect
+
+        ; SCORE (6 digits, zero-padded)
+        push word 8
+        push word 1
+        push word hud_score
+        push word COL_WHITE
+        call DrawText
+        push word 8
+        push word 9
+        push word COL_WHITE
+        call DrawScore
+
+        ; COINS (x + 2 digits)
+        push word 72
+        push word 1
+        push word hud_coins
+        push word COL_WHITE
+        call DrawText
+        push word 72
+        push word 9
+        push word 'X'
+        push word COL_YELLOW
+        call DrawChar
+        xor ah, ah
+        mov al, [coins]
+        push word 80
+        push word 9
+        push ax
+        push word 2
+        push word COL_WHITE
+        call DrawNumber
+
+        ; WORLD 1-1
+        push word 124
+        push word 1
+        push word hud_world
+        push word COL_WHITE
+        call DrawText
+        push word 132
+        push word 9
+        push word hud_w11
+        push word COL_WHITE
+        call DrawText
+
+        ; TIME (3 digits)
+        push word 176
+        push word 1
+        push word hud_time
+        push word COL_WHITE
+        call DrawText
+        push word 180
+        push word 9
+        push word [game_time]
+        push word 3
+        push word COL_WHITE
+        call DrawNumber
+
+        ; LIVES (x + number)
+        push word 220
+        push word 1
+        push word hud_lives
+        push word COL_WHITE
+        call DrawText
+        push word 224
+        push word 9
+        push word 'X'
+        push word COL_YELLOW
+        call DrawChar
+        xor ah, ah
+        mov al, [lives]
+        push word 232
+        push word 9
+        push ax
+        push word 1
+        push word COL_WHITE
+        call DrawNumber
+
+        ; HEALTH (two hearts: 1 filled if Small, 2 filled if Super)
+        push word 268
+        push word 1
+        push word hud_health
+        push word COL_WHITE
+        call DrawText
+        push word 278
+        push word 8
+        push word COL_RED
+        call DrawHeart
+
+        mov ax, COL_DGRAY
+        cmp byte [hp], 2
+        jb .draw_h2
+        mov ax, COL_RED
+.draw_h2:
+        push word 290
+        push word 8
+        push ax
+        call DrawHeart
+
+        pop ax
+        ret
+
+; ---- HUD labels & 8x8 heart bitmap ----
+hud_score:  db "SCORE", 0
+hud_coins:  db "COINS", 0
+hud_world:  db "WORLD", 0
+hud_w11:    db "1-1", 0
+hud_time:   db "TIME", 0
+hud_lives:  db "LIVES", 0
+hud_health: db "HEALTH", 0
+
+heart_bmp:
+        db 00h, 66h, 0FFh, 0FFh, 0FFh, 7Eh, 3Ch, 18h
 
 ; ------------------------------------------------------------
 ; 8x8 Bitmap Font Table (ASCII 32 ' ' through 90 'Z')

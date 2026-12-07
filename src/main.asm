@@ -35,17 +35,13 @@ start:
         push word [camera_x]
         call DrawMap
 
-        push word 8
-        push word 4
-        push word test_str
-        push word COL_WHITE
-        call DrawText
+        call DrawHUD                ; draw top 16px HUD strip (Section 5.14)
 
         ; Show Right, Shift, Space held states (1 = held, 0 = released)
         xor ah, ah
         mov al, [key_table + KEY_RIGHT]
-        push word 104
-        push word 4
+        push word 8
+        push word 24
         push ax
         push word 1
         push word COL_WHITE
@@ -53,8 +49,8 @@ start:
 
         xor ah, ah
         mov al, [key_table + KEY_LSHIFT]
-        push word 120
-        push word 4
+        push word 24
+        push word 24
         push ax
         push word 1
         push word COL_YELLOW
@@ -62,19 +58,11 @@ start:
 
         xor ah, ah
         mov al, [key_table + KEY_SPACE]
-        push word 136
-        push word 4
+        push word 40
+        push word 24
         push ax
         push word 1
         push word COL_LGREEN
-        call DrawNumber
-
-        ; Show 1-second countdown clock (Phase 3 Module 8 test)
-        push word 168
-        push word 4
-        push word [game_time]
-        push word 3
-        push word COL_WHITE
         call DrawNumber
 
         ; Copy off-screen frame buffer to VGA memory if allocated
@@ -101,5 +89,3 @@ start:
 %include "timer.inc"
 %include "mod13hud.inc"
 %include "data.inc"
-
-test_str:   db "WORLD 1-1", 0

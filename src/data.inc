@@ -12,6 +12,8 @@ mx_int:     dw 32                   ; Mario whole-pixel world x (Module 6)
 mario_x:    dw 32
 mario_y:    dw 160
 hp:         db 1
+lives:      db 3                    ; starting lives (max 99)
+coins:      db 0                    ; coin counter (0..99, 100 = +1 life)
 score_lo:   dw 0                    ; 32-bit score low word (max 999,999)
 score_hi:   dw 0                    ; 32-bit score high word
 state:      db 0
