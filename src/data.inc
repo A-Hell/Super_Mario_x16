@@ -23,6 +23,7 @@ jump_held_prev: db 0                ; previous frame Space state (no auto-jump)
 prev_my_int:    dw 144              ; previous frame my_int (for stomp test)
 flag_touched:   db 0                ; 1 when Mario overlaps flag pole tile
 pit_fell:       db 0                ; 1 when Mario falls below map (y >= 192)
+mario_dead:     db 0                ; 1 when Mario dies (enemy, pit, time)
 hp:             db 1
 lives:          db 3                ; starting lives (max 99)
 coins:          db 0                ; coin counter (0..99, 100 = +1 life)
@@ -49,8 +50,37 @@ prev_tick:      dw 0                ; last tick processed by WaitNextTick
 sec_ticks:      db 0                ; sub-second tick counter (0..17)
 game_time:      dw 300              ; countdown clock in seconds (300..0)
 
-; ---- Enemy table (Phase 2 - Rayan) ----
-enemies:    times (MAX_ENEMIES * EN_SIZE) db 0
+; ---- Enemy table (Phase 2 & 4 - Rayan) ----
+enemies:        times (MAX_ENEMIES * EN_SIZE) db 0
+
+; Initial enemy layout (4 Goombas, 2 Koopas, 2 empty slots = 8 * 16 bytes)
+enemies_init:
+        ; 0: Goomba at col 12
+        db ENT_GOOMBA, ENS_IDLE
+        dw 192*256, 144*256, GOOMBA_SPD, 0
+        db 0, 0, 0, 0, 0, 0
+        ; 1: Goomba at col 18
+        db ENT_GOOMBA, ENS_IDLE
+        dw 288*256, 144*256, GOOMBA_SPD, 0
+        db 0, 0, 0, 0, 0, 0
+        ; 2: Koopa at col 27
+        db ENT_KOOPA, ENS_IDLE
+        dw 432*256, 144*256, KOOPA_SPD, 0
+        db 0, 0, 0, 0, 0, 0
+        ; 3: Goomba at col 33
+        db ENT_GOOMBA, ENS_IDLE
+        dw 528*256, 144*256, GOOMBA_SPD, 0
+        db 0, 0, 0, 0, 0, 0
+        ; 4: Koopa at col 45
+        db ENT_KOOPA, ENS_IDLE
+        dw 720*256, 144*256, KOOPA_SPD, 0
+        db 0, 0, 0, 0, 0, 0
+        ; 5: Goomba at col 48
+        db ENT_GOOMBA, ENS_IDLE
+        dw 768*256, 144*256, GOOMBA_SPD, 0
+        db 0, 0, 0, 0, 0, 0
+        ; 6..7: unused slots
+        times (2 * EN_SIZE) db 0
 
 ; ---- Stomp chain points table (Section 5.4, Phase 2 - Rayan) ----
 stomp_table: dw 100, 200, 400, 500, 800, 1000, 2000, 4000, 5000, 8000
