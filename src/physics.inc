@@ -143,6 +143,10 @@ UpdateMarioPhysics:
         jne .after_jump
         mov word [mario_vy], JUMP_VEL
         mov byte [on_ground], 0
+        push word 2200
+        push word -180
+        push word 4
+        call PlaySound
         jmp .after_jump
 
 .space_released:

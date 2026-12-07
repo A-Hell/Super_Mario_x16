@@ -12,6 +12,10 @@
 CollectCoin:
         push word 200
         call AddScore
+        push word 1200
+        push word -350
+        push word 3
+        call PlaySound
 
         inc byte [coins]
         cmp byte [coins], 100
@@ -51,6 +55,14 @@ HandleHeadHitBlock:
         call SetTile
         push word 50
         call AddScore
+        push word [bp+6]
+        push word [bp+4]
+        push word 50
+        call SpawnPopup
+        push word 3800
+        push word 300
+        push word 3
+        call PlaySound
         jmp .done
 
 .check_coin_q:
@@ -119,6 +131,10 @@ CheckCoinAt:
         push word 0                 ; becomes sky
         call SetTile
         call CollectCoin
+        push word [bp+6]
+        push word [bp+4]
+        push word 200
+        call SpawnPopup
 
 .done:
         pop ax
@@ -347,6 +363,14 @@ CheckMushroomPickup:
         mov byte [mush_active], 0
         push word 1000
         call AddScore
+        push word [mx_int]
+        push word [my_int]
+        push word 1000
+        call SpawnPopup
+        push word 2400
+        push word -240
+        push word 6
+        call PlaySound
 
         cmp byte [hp], 1
         jne .done                   ; already Super: points only

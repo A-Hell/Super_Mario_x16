@@ -106,3 +106,13 @@ pop_coin_timer: db 0                ; frames left for block pop-up coin
 pop_coin_x:     dw 0                ; pop-up coin world x (pixels)
 pop_coin_y:     dw 0                ; pop-up coin world y (pixels)
 flag_y:         dw 36               ; flag sprite world y on pole (36..128)
+
+; ---- Score pop-ups (Bonus: 2 slots x 8 bytes: timer, pad, x, y, val) ----
+POP_MAX         equ 2
+POP_SIZE        equ 8
+popups:         times (POP_MAX * POP_SIZE) db 0
+
+; ---- PC speaker sound state (Bonus) ----
+sfx_timer:      db 0
+sfx_div:        dw 0
+sfx_step:       dw 0

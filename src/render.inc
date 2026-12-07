@@ -134,6 +134,8 @@ DrawEntities:
         pop cx
         pop bx
         pop ax
+
+        call DrawPopups
         ret
 
 ; ------------------------------------------------------------
@@ -195,9 +197,75 @@ DrawMario:
         ret
 
 ; ------------------------------------------------------------
+; DrawBackdrop
+; Purpose : Draw parallax clouds and bushes scrolling at half camera speed.
+; Inputs  : Reads camera_x
+; Outputs : Draws into [drawseg] behind level tiles
+; Regs    : None changed
+; ------------------------------------------------------------
+DrawBackdrop:
+        push ax
+        push bx
+        push cx
+
+        mov bx, [camera_x]
+        shr bx, 1                   ; half camera speed
+
+        ; 3 clouds across parallax space (x = 40, 220, 400)
+        mov cx, 3
+        mov ax, 40
+.cloud_loop:
+        push ax
+        sub ax, bx                  ; screen_x = cloud_x - (camera_x / 2)
+        push ax
+        push word 34
+        push word 36
+        push word 10
+        push word COL_WHITE
+        call FillRect
+        add ax, 8
+        push ax
+        push word 26
+        push word 20
+        push word 8
+        push word COL_WHITE
+        call FillRect
+        pop ax
+        add ax, 180
+        loop .cloud_loop
+
+        ; 3 bushes across parallax space (x = 70, 250, 430, above row 10 ground)
+        mov cx, 3
+        mov ax, 70
+.bush_loop:
+        push ax
+        sub ax, bx
+        push ax
+        push word 148
+        push word 34
+        push word 12
+        push word COL_GREEN
+        call FillRect
+        add ax, 6
+        push ax
+        push word 142
+        push word 22
+        push word 6
+        push word COL_LGREEN
+        call FillRect
+        pop ax
+        add ax, 180
+        loop .bush_loop
+
+        pop cx
+        pop bx
+        pop ax
+        ret
+
+; ------------------------------------------------------------
 ; DrawWorld
-; Purpose : Clear frame buffer, draw map, entities, Mario, HUD,
-;           and flip to VGA memory (Section 5.13 steps 9-10).
+; Purpose : Clear frame buffer, draw parallax backdrop, map, entities,
+;           Mario, HUD, and flip to VGA memory (Section 5.13 steps 9-10).
 ; Inputs  : Reads camera_x, fbseg
 ; Outputs : Increments frame, updates VGA memory
 ; Regs    : None changed
@@ -207,6 +275,8 @@ DrawWorld:
 
         push word COL_SKY
         call ClearFrame
+
+        call DrawBackdrop
 
         push word [camera_x]
         call DrawMap

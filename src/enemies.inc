@@ -48,6 +48,10 @@ HurtMario:
         mov byte [hp], 1
         mov byte [invuln_timer], 36 ; ~2 seconds at 18.2 Hz
         add word [my_int], 16       ; keep feet fixed (height 32 -> 16)
+        push word 2600
+        push word 350
+        push word 5
+        call PlaySound
         push ax
         mov ax, [my_int]
         shl ax, 8
@@ -81,6 +85,10 @@ AwardStompPoints:
         shl bx, 1
         push word [stomp_table + bx]
         call AddScore
+        push word [mx_int]
+        push word [my_int]
+        push word [stomp_table + bx]
+        call SpawnPopup
         jmp .inc_chain
 
 .one_up:
@@ -284,6 +292,14 @@ UpdateEnemies:
         mov byte [di + EN_TYPE], ENT_NONE
         push word 500
         call AddScore
+        push word [di + EN_X]
+        push word [di + EN_Y]
+        push word 500
+        call SpawnPopup
+        push word 1800
+        push word 250
+        push word 3
+        call PlaySound
 
 .kill_next:
         add di, EN_SIZE
@@ -372,6 +388,14 @@ CheckEnemyCollisions:
 .kick_done:
         push word 400
         call AddScore
+        push word [si + EN_X]
+        push word [si + EN_Y]
+        push word 400
+        call SpawnPopup
+        push word 1800
+        push word 250
+        push word 3
+        call PlaySound
         jmp near .next
 
 .stomp_or_hurt:
@@ -385,6 +409,10 @@ CheckEnemyCollisions:
         mov word [mario_vy], STOMP_VEL
         mov byte [on_ground], 0
         call AwardStompPoints
+        push word 1800
+        push word 250
+        push word 3
+        call PlaySound
 
         cmp byte [si + EN_TYPE], ENT_GOOMBA
         jne .koopa_stomped

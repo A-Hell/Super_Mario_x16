@@ -24,11 +24,13 @@ start:
 
 .loop:
         call WaitNextTick           ; wait for next INT 1Ch timer tick
+        call UpdateSound            ; tick PC speaker sound effect
         call RunStateMachine        ; execute current state (Section 5.12)
         cmp byte [state], ST_EXIT
         jne near .loop
 
 .exit:
+        call StopSound              ; silence PC speaker before exit
         call RestoreTimer           ; restore original INT 1Ch before DOS exit
         call RestoreKeyboard        ; restore original INT 09h before DOS exit
         call RestoreTextMode        ; restore 80x25 text mode (03h)
@@ -47,6 +49,7 @@ start:
 %include "render.inc"
 %include "keyboard.inc"
 %include "timer.inc"
+%include "sound.inc"
 %include "mod13hud.inc"
 %include "screens.inc"
 %include "states.inc"

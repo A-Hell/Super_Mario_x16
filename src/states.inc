@@ -151,6 +151,7 @@ StatePlaying:
         call KeyJustPressed
         test ax, ax
         jz .chk_esc
+        call StopSound
         mov byte [state], ST_PAUSED
         jmp near .done
 
@@ -178,9 +179,10 @@ StatePlaying:
         call UpdateMarioPhysics
         call MoveMarioAndCollide
 
-        ; Step 4: Update enemies, shells, and mushroom
+        ; Step 4: Update enemies, shells, mushroom, and score pop-ups
         call UpdateEnemies
         call UpdateMushroom
+        call UpdatePopups
 
         ; Step 5: Resolve Mario vs enemies, map coins, and mushroom
         call CheckEnemyCollisions
@@ -271,6 +273,10 @@ StateDying:
 
         cmp word [state_timer], 0
         jne .animate
+        push word 1600
+        push word 220
+        push word 12
+        call PlaySound
         ; Initial frame: upward hop unless pit death
         mov word [mario_vy], JUMP_VEL
         cmp byte [pit_fell], 1
@@ -337,6 +343,10 @@ StateWin:
         cmp word [state_timer], 0
         jne .tick
         call ScoreFlagPole
+        push word 1400
+        push word -100
+        push word 8
+        call PlaySound
 
 .tick:
         inc word [state_timer]
@@ -455,6 +465,9 @@ ResetLevel:
         mov byte [stomp_chain], 0
         mov byte [mush_active], 0
         mov byte [pop_coin_timer], 0
+        mov byte [popups], 0
+        mov byte [popups + POP_SIZE], 0
+        call StopSound
         mov word [flag_y], 36
         mov byte [mario_dead], 0
         mov byte [pit_fell], 0

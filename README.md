@@ -72,6 +72,16 @@ The game is driven by a state variable (`state`) and a jump table (`state_table`
 
 ---
 
+## Bonus Features Implemented
+
+1. **Walking Animation:** Alternating standing/running poses for Mario (`mx_int & 8`) and mirrored walking frames for Goombas (`frame & 8`) in `src/render.inc`.
+2. **"Hurry" Blink:** When `TIME < 100`, the `TIME` HUD label and digits flash red/white every 4 frames (`src/mod13hud.inc`).
+3. **Score Pop-ups:** Floating point values (`+50`, `+100`, `+200`, `+400`, `+500`, `+1000`, etc.) rise above coins, blocks, mushrooms, and defeated enemies (`src/mod13hud.inc`, `src/render.inc`).
+4. **Parallax Clouds & Bushes:** Background clouds and bushes scroll at half camera speed (`camera_x / 2`) behind the level tiles (`DrawBackdrop` in `src/render.inc`).
+5. **PC Speaker Sound Effects:** Non-blocking PIT Channel 2 (`port 42h/43h/61h`) frequency sweeps for jumping, coins, brick breaks, mushrooms, stomps, kicks, damage, death, and flag pole win (`src/sound.inc`).
+
+---
+
 ## Deviations & Known Limitations
 
 * **Timer Rate (~18.2 Hz):** The game uses the standard BIOS `INT 1Ch` tick (~18.2 ticks/sec, 18 ticks = 1 second) without reprogramming the PIT hardware frequency.

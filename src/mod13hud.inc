@@ -1,6 +1,7 @@
-; mod13hud.inc - Module 13 (Phase 1, 2, 3 & 4): Font, decimal, score, HUD
+; mod13hud.inc - Module 13: Font, decimal, score, HUD, hurry blink & pop-ups
 ; Procedures: DrawChar, DrawText, DrawNumber, AddScore, DrawScore,
-;             DrawHeart, DrawHUD, ScoreFlagPole
+;             DrawHeart, DrawHUD, ScoreFlagPole,
+;             SpawnPopup, UpdatePopups, DrawPopups
 ; Data: font_8x8 (8x8 monochrome bitmap font, ASCII 32..90)
 
 ; ------------------------------------------------------------
@@ -411,17 +412,24 @@ DrawHUD:
         push word COL_WHITE
         call DrawText
 
-        ; TIME (3 digits)
+        ; TIME (3 digits, "hurry" red/white blink when < 100)
+        mov ax, COL_WHITE
+        cmp word [game_time], 100
+        jae .draw_time
+        test byte [frame], 4
+        jz .draw_time
+        mov ax, COL_RED
+.draw_time:
         push word 176
         push word 1
         push word hud_time
-        push word COL_WHITE
+        push ax
         call DrawText
         push word 180
         push word 9
         push word [game_time]
         push word 3
-        push word COL_WHITE
+        push ax
         call DrawNumber
 
         ; LIVES (x + number)
@@ -509,6 +517,112 @@ ScoreFlagPole:
         push ax
         call AddScore
 
+        pop ax
+        ret
+
+; ------------------------------------------------------------
+; SpawnPopup(x, y, val)
+; Purpose : Start a floating score pop-up above world (x, y).
+; Inputs  : [bp+8]=x (pixels), [bp+6]=y (pixels), [bp+4]=score value
+; Outputs : Populates an inactive slot in popups (or slot 0)
+; Regs    : None changed
+; ------------------------------------------------------------
+SpawnPopup:
+        push bp
+        mov bp, sp
+        push ax
+        push cx
+        push si
+
+        mov si, popups
+        mov cx, POP_MAX
+.find:
+        cmp byte [si], 0
+        je .use
+        add si, POP_SIZE
+        loop .find
+        mov si, popups              ; overwrite slot 0 if full
+.use:
+        mov byte [si], 14           ; 14 frames (~0.75 s)
+        mov ax, [bp+8]
+        mov [si + 2], ax
+        mov ax, [bp+6]
+        mov [si + 4], ax
+        mov ax, [bp+4]
+        mov [si + 6], ax
+
+        pop si
+        pop cx
+        pop ax
+        pop bp
+        ret 6
+
+; ------------------------------------------------------------
+; UpdatePopups
+; Purpose : Float active score pop-ups upward and count down timers.
+; Inputs  : Reads/updates popups
+; Outputs : Updates popups
+; Regs    : None changed
+; ------------------------------------------------------------
+UpdatePopups:
+        push cx
+        push si
+
+        mov si, popups
+        mov cx, POP_MAX
+.loop:
+        cmp byte [si], 0
+        je .next
+        dec byte [si]
+        dec word [si + 4]           ; float upward 1 px/frame
+.next:
+        add si, POP_SIZE
+        loop .loop
+
+        pop si
+        pop cx
+        ret
+
+; ------------------------------------------------------------
+; DrawPopups
+; Purpose : Draw active floating score pop-ups through camera_x.
+; Inputs  : Reads popups, camera_x
+; Outputs : Draws score numbers into [drawseg]
+; Regs    : None changed
+; ------------------------------------------------------------
+DrawPopups:
+        push ax
+        push cx
+        push si
+
+        mov si, popups
+        mov cx, POP_MAX
+.loop:
+        cmp byte [si], 0
+        je .next
+        mov ax, [si + 2]
+        sub ax, [camera_x]
+        cmp ax, 0
+        jl .next
+        cmp ax, SCREEN_W - 32
+        jg .next
+        cmp word [si + 4], 16
+        jl .next
+        cmp word [si + 4], SCREEN_H - 8
+        jg .next
+
+        push ax                     ; screen_x
+        push word [si + 4]          ; y
+        push word [si + 6]          ; points value
+        push word 1                 ; min_digits
+        push word COL_WHITE
+        call DrawNumber
+.next:
+        add si, POP_SIZE
+        loop .loop
+
+        pop si
+        pop cx
         pop ax
         ret
 
