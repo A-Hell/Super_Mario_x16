@@ -88,6 +88,7 @@ start:
 %include "collide.inc"
 %include "items.inc"
 %include "enemies.inc"
+%include "render.inc"
 %include "keyboard.inc"
 %include "timer.inc"
 %include "mod13hud.inc"
