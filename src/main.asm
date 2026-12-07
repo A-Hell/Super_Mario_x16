@@ -18,33 +18,65 @@ start:
 
         call SetMode13h             ; enter VGA Mode 13h (320x200, 256 colours)
 
-        ; Clear screen/frame buffer to sky colour
+.loop:
+        ; Wait for next BIOS timer tick (0040h:006Ch) for steady pacing
+        mov ax, 0040h
+        mov es, ax
+        mov ax, [es:006Ch]
+        cmp ax, [last_tick]
+        je .loop
+        mov [last_tick], ax
+
+        ; Exit early if any key was pressed
+        mov ah, 01h
+        int 16h
+        jnz near .consume_exit
+
+        ; Move Mario right using 8.8 fixed-point walk speed
+        mov ax, [test_x_fp]
+        add ax, MAX_WALK
+        mov [test_x_fp], ax
+
+        push ax
+        call FP_ToInt               ; AX = whole-pixel world x
+        mov [mx_int], ax
+
+        call UpdateCamera           ; update camera_x per Section 5.3
+
+        ; Clear frame buffer and draw level + Mario + HUD numbers
         push word COL_SKY
         call ClearFrame
 
-        ; Draw level tile map at camera_x
         push word [camera_x]
         call DrawMap
 
-        ; Draw Mario sprite at starting position
-        push word [mx_int]          ; x
-        push word 144               ; y (standing on row 9: 9*16 = 144)
-        push word spr_mario_stand   ; sprite address
+        mov ax, [mx_int]
+        sub ax, [camera_x]          ; screen_x = world_x - camera_x
+        push ax                     ; x
+        push word 144               ; y (row 9: 9*16 = 144)
+        push word spr_mario_run     ; sprite address
         push word 0                 ; flags
         call DrawSprite
 
-        ; Phase 1 test: draw text and number using bitmap font
-        push word 8                 ; x
-        push word 4                 ; y
-        push word test_str          ; string
-        push word COL_WHITE         ; colour
+        ; Show live world X and camera X for Phase 2 verification
+        push word 8
+        push word 4
+        push word test_str
+        push word COL_WHITE
         call DrawText
 
-        push word 120               ; x
-        push word 4                 ; y
-        push word 300               ; value
-        push word 3                 ; min_digits
-        push word COL_WHITE         ; colour
+        push word 104
+        push word 4
+        push word [mx_int]
+        push word 3
+        push word COL_WHITE
+        call DrawNumber
+
+        push word 144
+        push word 4
+        push word [camera_x]
+        push word 3
+        push word COL_YELLOW
         call DrawNumber
 
         ; Copy off-screen frame buffer to VGA memory if allocated
@@ -53,10 +85,20 @@ start:
         call FlipFrame
 .no_flip:
 
+        ; Stop once Mario reaches the end of the 60-tile level (944)
+        cmp word [mx_int], 944
+        jb near .loop
+
         ; Wait for any key press before exiting
         xor ah, ah
         int 16h
+        jmp .exit
 
+.consume_exit:
+        xor ah, ah
+        int 16h
+
+.exit:
         call RestoreTextMode        ; restore 80x25 text mode (03h)
         mov ax, 4C00h               ; clean DOS exit
         int 21h
@@ -71,3 +113,5 @@ start:
 %include "data.inc"
 
 test_str:   db "WORLD 1-1", 0
+test_x_fp:  dw 32 * 256             ; 8.8 fixed-point world x for Phase 2 test rig
+last_tick:  dw 0                    ; last BIOS tick for frame pacing
