@@ -287,10 +287,10 @@ StateDying:
         call FP_Clamp
         mov [mario_vy], ax
 
-        add [mario_y], ax
-        push word [mario_y]
-        call FP_ToInt
-        mov [my_int], ax
+        add [my_frac], al
+        mov al, ah
+        cbw
+        adc [my_int], ax
 
         call DrawWorld
 
@@ -436,8 +436,8 @@ ResetLevel:
         mov word [mx_int], 32
         mov byte [mx_frac], 0
         mov word [my_int], 144
+        mov byte [my_frac], 0
         mov word [prev_my_int], 144
-        mov word [mario_y], 144 * 256
         mov word [mario_vx], 0
         mov word [mario_vy], 0
         mov byte [on_ground], 1
@@ -447,6 +447,7 @@ ResetLevel:
         mov byte [invuln_timer], 0
         mov byte [stomp_chain], 0
         mov byte [mush_active], 0
+        mov byte [pop_coin_timer], 0
         mov byte [mario_dead], 0
         mov byte [pit_fell], 0
         mov byte [flag_touched], 0

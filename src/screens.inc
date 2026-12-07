@@ -101,30 +101,50 @@ DrawTitleScreen:
         push word COL_WHITE
         call DrawBoxBorder
 
-        ; Menu options
+        ; Menu options (selected item highlighted in gold + underlined)
+        mov ax, COL_YELLOW
+        cmp byte [menu_choice], 0
+        je .start_col
+        mov ax, COL_WHITE
+.start_col:
         push word 116
         push word 98
         push word scr_start
-        push word COL_WHITE
+        push ax
         call DrawText
 
+        mov ax, COL_YELLOW
+        cmp byte [menu_choice], 1
+        je .exit_col
+        mov ax, COL_WHITE
+.exit_col:
         push word 116
         push word 118
         push word scr_exit
-        push word COL_WHITE
+        push ax
         call DrawText
 
-        ; Menu highlight cursor '>'
+        ; Menu highlight cursor '>' and gold underline
         mov ax, 98
+        mov cx, 80                  ; underline width for "START GAME"
         cmp byte [menu_choice], 0
         je .draw_cursor
         mov ax, 118
+        mov cx, 32                  ; underline width for "EXIT"
 .draw_cursor:
         push word 100
         push ax
         push word '>'
         push word COL_YELLOW
         call DrawChar
+
+        add ax, 9                   ; 1 px below 8px text
+        push word 116
+        push ax
+        push cx
+        push word 2
+        push word COL_YELLOW
+        call FillRect
 
         ; Decorative Mario and Goomba on ground (y = 160)
         push word 48

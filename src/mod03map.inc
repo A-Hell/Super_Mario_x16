@@ -142,6 +142,8 @@ DrawTile:
         push ax
         push bx
         mov bx, [bp+4]
+        cmp bx, 11                  ; tile 11 = spinning Coin sprite
+        je .draw_coin
         mov al, [tile_colour+bx]
         xor ah, ah
         push word [bp+8]
@@ -150,6 +152,19 @@ DrawTile:
         push word 16
         push ax
         call FillRect
+        jmp .done
+.draw_coin:
+        mov ax, spr_coin
+        test byte [frame], 4
+        jz .coin_spr
+        mov ax, spr_coin_spin
+.coin_spr:
+        push word [bp+8]
+        push word [bp+6]
+        push ax
+        push word 0
+        call DrawSprite
+.done:
         pop bx
         pop ax
         pop bp

@@ -155,12 +155,11 @@ MoveMarioAndCollide:
         mov ax, [my_int]
         mov [prev_my_int], ax       ; save previous y for stomp test
 
-        mov ax, [mario_y]
-        add ax, [mario_vy]
-        mov [mario_y], ax
-        push ax
-        call FP_ToInt
-        mov [my_int], ax
+        mov ax, [mario_vy]
+        add [my_frac], al
+        mov al, ah
+        cbw
+        adc [my_int], ax
 
         mov byte [on_ground], 0
 
@@ -206,14 +205,39 @@ MoveMarioAndCollide:
         push bx
         call IsSolid
         test ax, ax
+        jnz .landed
+
+        ; Also check 1 px below feet when already flush on a tile boundary
+        mov ax, [my_int]
+        add ax, cx
+        test ax, 15
+        jnz near .check_hazards
+        mov bx, ax
+        mov ax, [mx_int]
+        add ax, 2
+        push ax
+        push bx
+        call IsSolid
+        test ax, ax
+        jnz .flush_landed
+        mov ax, [mx_int]
+        add ax, 13
+        push ax
+        push bx
+        call IsSolid
+        test ax, ax
         jz near .check_hazards
+
+.flush_landed:
+        sub bx, cx
+        jmp .set_landed
 
 .landed:
         and bx, 0FFF0h              ; top of floor tile
         sub bx, cx                  ; place feet on top of tile
+.set_landed:
         mov [my_int], bx
-        shl bx, 8
-        mov [mario_y], bx
+        mov byte [my_frac], 0
         mov word [mario_vy], 0
         mov byte [on_ground], 1
         mov byte [stomp_chain], 0   ; reset stomp chain on landing
@@ -240,8 +264,7 @@ MoveMarioAndCollide:
         and bx, 0FFF0h
         add bx, 16                  ; snap head just below block
         mov [my_int], bx
-        shl bx, 8
-        mov [mario_y], bx
+        mov byte [my_frac], 0
         mov word [mario_vy], 0
 
         ; Trigger block under horizontal centre of Mario's head

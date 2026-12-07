@@ -124,8 +124,6 @@ UpdateEnemies:
 
         ; Activate when within 1 tile (336 px) of screen right
         mov ax, [si + EN_X]
-        push ax
-        call FP_ToInt
         mov bx, [camera_x]
         add bx, SCREEN_W + 16
         cmp ax, bx
@@ -159,11 +157,12 @@ UpdateEnemies:
         jne .add_vx
         neg ax                      ; moving left
 .add_vx:
-        add [si + EN_X], ax
+        add [si + EN_XFRAC], al
+        mov al, ah
+        cbw
+        adc [si + EN_X], ax
 
-        push word [si + EN_X]
-        call FP_ToInt
-        mov dx, ax                  ; DX = enemy x_int
+        mov dx, [si + EN_X]         ; DX = enemy x_int
 
         ; Remove if > 32 px left of camera
         mov bx, [camera_x]
@@ -171,9 +170,7 @@ UpdateEnemies:
         cmp dx, bx
         jl near .remove
 
-        push word [si + EN_Y]
-        call FP_ToInt
-        mov bx, ax                  ; BX = enemy y_int
+        mov bx, [si + EN_Y]         ; BX = enemy y_int
 
         ; Wall check in direction of travel
         mov ax, dx
@@ -205,12 +202,8 @@ UpdateEnemies:
 .edge_left:
         dec ax
 .edge_test:
-        push word [si + EN_Y]
-        call FP_ToInt
-        mov bx, ax
+        mov bx, [si + EN_Y]
         add bx, 16                  ; 1 px below feet
-        push ax                     ; wait: AX was clobbered by FP_ToInt!
-        pop ax                      ; restore nothing — recompute x!
         mov ax, dx
         cmp byte [si + EN_DIR], 0
         je .edge_left2
@@ -235,17 +228,18 @@ UpdateEnemies:
         call FP_Clamp
         mov [si + EN_VY], ax
 
-        add [si + EN_Y], ax
-        push word [si + EN_Y]
-        call FP_ToInt               ; AX = new y_int
+        add [si + EN_YFRAC], al
+        mov al, ah
+        cbw
+        adc [si + EN_Y], ax
+        mov ax, [si + EN_Y]         ; AX = new y_int
 
         cmp ax, 192                 ; fell in pit?
         jge near .remove
 
         mov bx, ax
         add bx, 15                  ; feet y
-        push word [si + EN_X]
-        call FP_ToInt
+        mov ax, [si + EN_X]
         add ax, 8                   ; centre x
         push ax
         push bx
@@ -255,8 +249,8 @@ UpdateEnemies:
 
         and bx, 0FFF0h
         sub bx, 16
-        shl bx, 8
         mov [si + EN_Y], bx
+        mov byte [si + EN_YFRAC], 0
         mov word [si + EN_VY], 0
 
 .chk_shell_kills:
@@ -275,20 +269,12 @@ UpdateEnemies:
         je near .kill_next
 
         push word [si + EN_X]
-        call FP_ToInt
-        push ax
         push word [si + EN_Y]
-        call FP_ToInt
-        push ax
         push word 16
         push word 16
 
         push word [di + EN_X]
-        call FP_ToInt
-        push ax
         push word [di + EN_Y]
-        call FP_ToInt
-        push ax
         push word 16
         push word 16
         call RectOverlap
@@ -358,13 +344,9 @@ CheckEnemyCollisions:
         push word 12                ; Mario w1
         push dx                     ; Mario h1
 
-        push word [si + EN_X]
-        call FP_ToInt
-        push ax                     ; Enemy x2
-        push word [si + EN_Y]
-        call FP_ToInt
-        mov bx, ax                  ; save Enemy y2 in BX
-        push ax                     ; Enemy y2
+        push word [si + EN_X]       ; Enemy x2
+        mov bx, [si + EN_Y]         ; save Enemy y2 in BX
+        push bx                     ; Enemy y2
         push word 16                ; Enemy w2
         push word 16                ; Enemy h2
         call RectOverlap
@@ -383,8 +365,7 @@ CheckEnemyCollisions:
         mov word [si + EN_VX], SHELL_SPD
         mov byte [si + EN_TIMER], 8
         mov byte [si + EN_DIR], 1   ; kick right by default
-        push word [si + EN_X]
-        call FP_ToInt
+        mov ax, [si + EN_X]
         cmp [mx_int], ax
         jl .kick_done
         mov byte [si + EN_DIR], 0   ; Mario is to the right -> kick left

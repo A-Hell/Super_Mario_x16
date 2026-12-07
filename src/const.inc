@@ -56,6 +56,8 @@ EN_VX       equ 6                   ; word: 8.8 horizontal speed
 EN_VY       equ 8                   ; word: 8.8 vertical speed
 EN_DIR      equ 10                  ; byte: 0=left, 1=right
 EN_TIMER    equ 11                  ; byte: flat Goomba / shell grace timer
+EN_XFRAC    equ 12                  ; byte: 8-bit fractional x (0..255)
+EN_YFRAC    equ 13                  ; byte: 8-bit fractional y (0..255)
 
 ENT_NONE    equ 0
 ENT_GOOMBA  equ 1
@@ -73,7 +75,7 @@ MAX_SCORE_LO equ 423Fh
 
 ; Physics constants in 8.8 fixed-point (Appendix A.5, Phase 2 - Armaghan)
 WALK_ACCEL  equ 0020h               ; 0.125 px/frame
-FRICTION    equ 0010h               ; 0.0625 px/frame
+FRICTION    equ 0040h               ; 0.25 px/frame (scaled for 18.2 Hz)
 MAX_WALK    equ 0180h               ; 1.5 px/frame
 MAX_RUN     equ 0280h               ; 2.5 px/frame
 GRAVITY     equ 0040h               ; 0.25 px/frame

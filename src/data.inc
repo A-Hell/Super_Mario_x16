@@ -11,8 +11,9 @@ mx_frac:    db 0                    ; Mario 8-bit fractional x (0..255)
 
 ; ---- Shared game variable groups ----
 my_int:         dw 144              ; Mario whole-pixel world y (row 9 = 9*16)
-mario_x:        dw 32 * 256         ; 8.8 fixed-point world x
-mario_y:        dw 144 * 256        ; 8.8 fixed-point world y
+my_frac:        db 0                ; Mario 8-bit fractional y (0..255)
+mario_x:        dw 32 * 256         ; (legacy)
+mario_y:        dw 144 * 256        ; (legacy)
 mario_vx:       dw 0                ; 8.8 horizontal velocity
 mario_vy:       dw 0                ; 8.8 vertical velocity
 on_ground:      db 1                ; 1 = standing on solid ground, 0 = in air
@@ -61,30 +62,31 @@ game_time:      dw 300              ; countdown clock in seconds (300..0)
 enemies:        times (MAX_ENEMIES * EN_SIZE) db 0
 
 ; Initial enemy layout (4 Goombas, 2 Koopas, 2 empty slots = 8 * 16 bytes)
+; EN_X and EN_Y are whole-pixel world coordinates.
 enemies_init:
         ; 0: Goomba at col 12
         db ENT_GOOMBA, ENS_IDLE
-        dw 192*256, 144*256, GOOMBA_SPD, 0
+        dw 192, 144, GOOMBA_SPD, 0
         db 0, 0, 0, 0, 0, 0
         ; 1: Goomba at col 18
         db ENT_GOOMBA, ENS_IDLE
-        dw 288*256, 144*256, GOOMBA_SPD, 0
+        dw 288, 144, GOOMBA_SPD, 0
         db 0, 0, 0, 0, 0, 0
         ; 2: Koopa at col 27
         db ENT_KOOPA, ENS_IDLE
-        dw 432*256, 144*256, KOOPA_SPD, 0
+        dw 432, 144, KOOPA_SPD, 0
         db 0, 0, 0, 0, 0, 0
         ; 3: Goomba at col 33
         db ENT_GOOMBA, ENS_IDLE
-        dw 528*256, 144*256, GOOMBA_SPD, 0
+        dw 528, 144, GOOMBA_SPD, 0
         db 0, 0, 0, 0, 0, 0
         ; 4: Koopa at col 45
         db ENT_KOOPA, ENS_IDLE
-        dw 720*256, 144*256, KOOPA_SPD, 0
+        dw 720, 144, KOOPA_SPD, 0
         db 0, 0, 0, 0, 0, 0
         ; 5: Goomba at col 48
         db ENT_GOOMBA, ENS_IDLE
-        dw 768*256, 144*256, GOOMBA_SPD, 0
+        dw 768, 144, GOOMBA_SPD, 0
         db 0, 0, 0, 0, 0, 0
         ; 6..7: unused slots
         times (2 * EN_SIZE) db 0
@@ -94,7 +96,12 @@ stomp_table: dw 100, 200, 400, 500, 800, 1000, 2000, 4000, 5000, 8000
 
 ; ---- Mushroom power-up state (Module 12, Phase 4 - Armaghan) ----
 mush_active:    db 0                ; 1 = active on map, 0 = inactive
-mush_x:         dw 0                ; 8.8 fixed-point world x
-mush_y:         dw 0                ; 8.8 fixed-point world y
+mush_x:         dw 0                ; whole-pixel world x (0..959)
+mush_xfrac:     db 0                ; 8-bit fractional x (0..255)
+mush_y:         dw 0                ; whole-pixel world y
+mush_yfrac:     db 0                ; 8-bit fractional y (0..255)
 mush_vx:        dw MUSH_SPD         ; 8.8 horizontal velocity
 mush_vy:        dw 0                ; 8.8 vertical velocity
+pop_coin_timer: db 0                ; frames left for block pop-up coin
+pop_coin_x:     dw 0                ; pop-up coin world x (pixels)
+pop_coin_y:     dw 0                ; pop-up coin world y (pixels)

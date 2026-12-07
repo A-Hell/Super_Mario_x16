@@ -17,21 +17,39 @@ DrawEntities:
         push si
         push di
 
-        ; 1. Draw active mushroom item (if on screen)
+        ; 1. Draw active pop-up coin from bumped '?' block
+        cmp byte [pop_coin_timer], 0
+        je .chk_mush
+        mov ax, [pop_coin_x]
+        sub ax, [camera_x]
+        cmp ax, -16
+        jle .chk_mush
+        cmp ax, SCREEN_W
+        jge .chk_mush
+        mov bx, spr_coin
+        test byte [frame], 2
+        jz .draw_pop
+        mov bx, spr_coin_spin
+.draw_pop:
+        push ax
+        push word [pop_coin_y]
+        push bx
+        push word 0
+        call DrawSprite
+
+.chk_mush:
+        ; 2. Draw active mushroom item (if on screen)
         cmp byte [mush_active], 1
         jne .enemies
-        push word [mush_x]
-        call FP_ToInt
+        mov ax, [mush_x]
         sub ax, [camera_x]
         cmp ax, -16
         jle .enemies
         cmp ax, SCREEN_W
         jge .enemies
         mov bx, ax
-        push word [mush_y]
-        call FP_ToInt
         push bx                     ; screen_x
-        push ax                     ; screen_y
+        push word [mush_y]          ; screen_y
         push word spr_mushroom
         push word 0
         call DrawSprite
@@ -46,8 +64,7 @@ DrawEntities:
         cmp al, ENT_NONE
         je near .next
 
-        push word [si + EN_X]
-        call FP_ToInt
+        mov ax, [si + EN_X]
         sub ax, [camera_x]          ; screen_x = world_x - camera_x
         cmp ax, -16
         jle near .next
@@ -55,9 +72,7 @@ DrawEntities:
         jge near .next
         mov bx, ax                  ; BX = screen_x
 
-        push word [si + EN_Y]
-        call FP_ToInt
-        mov dx, ax                  ; DX = screen_y
+        mov dx, [si + EN_Y]         ; DX = screen_y
         xor di, di                  ; DI = sprite flags
 
         cmp byte [si + EN_TYPE], ENT_KOOPA

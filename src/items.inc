@@ -61,6 +61,16 @@ HandleHeadHitBlock:
         push word 5                 ; becomes empty block
         call SetTile
         call CollectCoin
+
+        ; Start pop-up coin animation above the bumped '?' block
+        mov ax, [bp+6]
+        and ax, 0FFF0h
+        mov [pop_coin_x], ax
+        mov ax, [bp+4]
+        and ax, 0FFF0h
+        sub ax, 16
+        mov [pop_coin_y], ax
+        mov byte [pop_coin_timer], 10
         jmp .done
 
 .check_mush_q:
@@ -182,11 +192,11 @@ SpawnMushroom:
 
         mov byte [mush_active], 1
         mov ax, [bp+6]
-        shl ax, 8
         mov [mush_x], ax
+        mov byte [mush_xfrac], 0
         mov ax, [bp+4]
-        shl ax, 8
         mov [mush_y], ax
+        mov byte [mush_yfrac], 0
         mov word [mush_vx], MUSH_SPD
         mov word [mush_vy], 0
 
@@ -203,6 +213,13 @@ SpawnMushroom:
 ; Regs    : None changed
 ; ------------------------------------------------------------
 UpdateMushroom:
+        ; Animate block pop-up coin if active
+        cmp byte [pop_coin_timer], 0
+        je .chk_mush
+        dec byte [pop_coin_timer]
+        sub word [pop_coin_y], 2
+
+.chk_mush:
         cmp byte [mush_active], 1
         jne near .ret
 
@@ -210,11 +227,12 @@ UpdateMushroom:
         push bx
 
         ; 1. Horizontal move & wall bounce
-        mov ax, [mush_x]
-        add ax, [mush_vx]
-        mov [mush_x], ax
-        push ax
-        call FP_ToInt               ; AX = mush x_int
+        mov ax, [mush_vx]
+        add [mush_xfrac], al
+        mov al, ah
+        cbw
+        adc [mush_x], ax
+        mov ax, [mush_x]            ; AX = mush x_int
 
         ; Remove if > 32 px left of camera
         mov bx, [camera_x]
@@ -226,14 +244,9 @@ UpdateMushroom:
         jl .chk_left
 
         ; Moving right: test right edge (x + 15)
-        add ax, 15
-        push word [mush_y]
-        call FP_ToInt
-        mov bx, ax
+        mov bx, [mush_y]
         add bx, 8                   ; mid-height
         mov ax, [mush_x]
-        push ax
-        call FP_ToInt
         add ax, 15
         push ax
         push bx
@@ -244,13 +257,9 @@ UpdateMushroom:
         jmp .vert
 
 .chk_left:
-        push word [mush_y]
-        call FP_ToInt
-        mov bx, ax
+        mov bx, [mush_y]
         add bx, 8
         push word [mush_x]
-        call FP_ToInt
-        push ax
         push bx
         call IsSolid
         test ax, ax
@@ -267,19 +276,18 @@ UpdateMushroom:
         call FP_Clamp
         mov [mush_vy], ax
 
-        mov ax, [mush_y]
-        add ax, [mush_vy]
-        mov [mush_y], ax
-        push ax
-        call FP_ToInt               ; AX = mush y_int
+        add [mush_yfrac], al
+        mov al, ah
+        cbw
+        adc [mush_y], ax
+        mov ax, [mush_y]            ; AX = mush y_int
 
         cmp ax, 192                 ; fell in pit?
         jge .kill
 
         mov bx, ax
         add bx, 15                  ; bottom pixel
-        push word [mush_x]
-        call FP_ToInt
+        mov ax, [mush_x]
         add ax, 8                   ; centre x
         push ax
         push bx
@@ -289,8 +297,8 @@ UpdateMushroom:
 
         and bx, 0FFF0h
         sub bx, 16                  ; sit on top of tile
-        shl bx, 8
         mov [mush_y], bx
+        mov byte [mush_yfrac], 0
         mov word [mush_vy], 0
         jmp .done
 
@@ -328,12 +336,8 @@ CheckMushroomPickup:
         push word 12                ; w1
         push bx                     ; h1
 
-        push word [mush_x]
-        call FP_ToInt
-        push ax                     ; x2
-        push word [mush_y]
-        call FP_ToInt
-        push ax                     ; y2
+        push word [mush_x]          ; x2
+        push word [mush_y]          ; y2
         push word 16                ; w2
         push word 16                ; h2
         call RectOverlap
