@@ -12,7 +12,8 @@ mx_int:     dw 32                   ; Mario whole-pixel world x (Module 6)
 mario_x:    dw 32
 mario_y:    dw 160
 hp:         db 1
-score:      dw 0
+score_lo:   dw 0                    ; 32-bit score low word (max 999,999)
+score_hi:   dw 0                    ; 32-bit score high word
 state:      db 0
 
 ; ---- Level map buffers (Module 3) ----
@@ -21,3 +22,9 @@ level_work: times MAP_SIZE db 0     ; working copy reset by ResetMap
 
 ; ---- Keyboard state table (Phase 1 - Armaghan) ----
 key_table:  times 128 db 0          ; 1 byte per scan code (1 = held, 0 = released)
+
+; ---- Enemy table (Phase 2 - Rayan) ----
+enemies:    times (MAX_ENEMIES * EN_SIZE) db 0
+
+; ---- Stomp chain points table (Section 5.4, Phase 2 - Rayan) ----
+stomp_table: dw 100, 200, 400, 500, 800, 1000, 2000, 4000, 5000, 8000

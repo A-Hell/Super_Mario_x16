@@ -63,9 +63,10 @@ start:
 
 %include "mod02vid.inc"
 %include "mod03map.inc"
-%include "module04_sprites.inc"
-%include "module05_framebuffer.inc"
-%include "module06_camera.inc"
+%include "sprites.inc"
+%include "framebuf.inc"
+%include "camera.inc"
+%include "physics.inc"
 %include "mod13hud.inc"
 %include "data.inc"
 

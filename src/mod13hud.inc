@@ -1,5 +1,5 @@
-; mod13hud.inc - Module 13 (Phase 1): Bitmap font and text drawing
-; Procedures: DrawChar, DrawText, DrawNumber
+; mod13hud.inc - Module 13 (Phase 1 & 2): Font, text, decimal, and score
+; Procedures: DrawChar, DrawText, DrawNumber, AddScore
 ; Data: font_8x8 (8x8 monochrome bitmap font, ASCII 32..90)
 
 ; ------------------------------------------------------------
@@ -166,6 +166,38 @@ DrawNumber:
         pop ax
         pop bp
         ret 10
+
+; ------------------------------------------------------------
+; AddScore(points)
+; Purpose : Add 16-bit points to 32-bit score (score_hi:score_lo)
+;           using ADD/ADC and clamp at 999,999 (000F:423Fh).
+; Inputs  : [bp+4]=points (unsigned word)
+; Outputs : Updates score_lo and score_hi in memory
+; Regs    : None changed
+; ------------------------------------------------------------
+AddScore:
+        push bp
+        mov bp, sp
+        push ax
+
+        mov ax, [bp+4]              ; AX = points to add
+        add [score_lo], ax
+        adc word [score_hi], 0      ; propagate carry into high word
+
+        cmp word [score_hi], MAX_SCORE_HI
+        jb .done
+        ja .clamp
+        cmp word [score_lo], MAX_SCORE_LO
+        jbe .done
+
+.clamp:
+        mov word [score_hi], MAX_SCORE_HI
+        mov word [score_lo], MAX_SCORE_LO
+
+.done:
+        pop ax
+        pop bp
+        ret 2
 
 ; ------------------------------------------------------------
 ; 8x8 Bitmap Font Table (ASCII 32 ' ' through 90 'Z')

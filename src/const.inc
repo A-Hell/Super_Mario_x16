@@ -41,3 +41,45 @@ SPR_NCHARS  equ 9
 F_MIRROR    equ 1
 F_STRETCH   equ 2
 F_BLINK     equ 4
+
+; Enemy record layout & constants (Phase 2 - Rayan)
+MAX_ENEMIES equ 8
+EN_SIZE     equ 16                  ; 16 bytes per enemy (index * 16 = shl 4)
+
+EN_TYPE     equ 0                   ; byte: 0=none, 1=goomba, 2=koopa
+EN_STATE    equ 1                   ; byte: 0=idle, 1=walk, 2=flat/shell, 3=slide
+EN_X        equ 2                   ; word: 8.8 fixed-point world x
+EN_Y        equ 4                   ; word: 8.8 fixed-point world y
+EN_VX       equ 6                   ; word: 8.8 horizontal speed
+EN_VY       equ 8                   ; word: 8.8 vertical speed
+EN_DIR      equ 10                  ; byte: 0=left, 1=right
+EN_TIMER    equ 11                  ; byte: flat Goomba / shell grace timer
+
+ENT_NONE    equ 0
+ENT_GOOMBA  equ 1
+ENT_KOOPA   equ 2
+
+ENS_IDLE    equ 0
+ENS_WALK    equ 1
+ENS_FLAT    equ 2
+ENS_SHELL   equ 2
+ENS_SLIDE   equ 3
+
+; Score limit constants (999,999 = 000F423Fh, Phase 2 - Rayan)
+MAX_SCORE_HI equ 000Fh
+MAX_SCORE_LO equ 423Fh
+
+; Physics constants in 8.8 fixed-point (Appendix A.5, Phase 2 - Armaghan)
+WALK_ACCEL  equ 0020h               ; 0.125 px/frame
+FRICTION    equ 0010h               ; 0.0625 px/frame
+MAX_WALK    equ 0180h               ; 1.5 px/frame
+MAX_RUN     equ 0280h               ; 2.5 px/frame
+GRAVITY     equ 0040h               ; 0.25 px/frame
+JUMP_VEL    equ 0FA80h              ; -5.5 px/frame
+JUMP_CUT    equ 0FE00h              ; -2.0 px/frame
+MAX_FALL    equ 0400h               ; 4.0 px/frame
+STOMP_VEL   equ 0FD00h              ; -3.0 px/frame
+GOOMBA_SPD  equ 0080h               ; 0.5 px/frame
+KOOPA_SPD   equ 00C0h               ; 0.75 px/frame
+SHELL_SPD   equ 0300h               ; 3.0 px/frame
+MUSH_SPD    equ 0100h               ; 1.0 px/frame
