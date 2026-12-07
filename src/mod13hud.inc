@@ -1,5 +1,6 @@
-; mod13hud.inc - Module 13 (Phase 1, 2 & 3): Font, text, decimal, score, HUD
-; Procedures: DrawChar, DrawText, DrawNumber, AddScore, DrawScore, DrawHeart, DrawHUD
+; mod13hud.inc - Module 13 (Phase 1, 2, 3 & 4): Font, decimal, score, HUD
+; Procedures: DrawChar, DrawText, DrawNumber, AddScore, DrawScore,
+;             DrawHeart, DrawHUD, ScoreFlagPole
 ; Data: font_8x8 (8x8 monochrome bitmap font, ASCII 32..90)
 
 ; ------------------------------------------------------------
@@ -427,6 +428,50 @@ DrawHUD:
         push word 8
         push ax
         call DrawHeart
+
+        pop ax
+        ret
+
+; ------------------------------------------------------------
+; ScoreFlagPole
+; Purpose : Award flag pole points based on map row of Mario's feet
+;           (Section 5.4: 2-3=5000, 4=2000, 5=800, 6-7=400, 8=100).
+; Inputs  : Reads my_int, hp
+; Outputs : Updates score via AddScore
+; Regs    : None changed
+; ------------------------------------------------------------
+ScoreFlagPole:
+        push ax
+
+        call GetMarioHeight
+        add ax, [my_int]
+        dec ax                      ; feet pixel y
+        shr ax, 4                   ; map row = feet_y / 16
+
+        cmp ax, 3
+        jbe .top
+        cmp ax, 4
+        je .r4
+        cmp ax, 5
+        je .r5
+        cmp ax, 7
+        jbe .r67
+        mov ax, 100
+        jmp .award
+.top:
+        mov ax, 5000
+        jmp .award
+.r4:
+        mov ax, 2000
+        jmp .award
+.r5:
+        mov ax, 800
+        jmp .award
+.r67:
+        mov ax, 400
+.award:
+        push ax
+        call AddScore
 
         pop ax
         ret

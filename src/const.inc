@@ -35,6 +35,8 @@ KEY_UP      equ 48h
 KEY_LEFT    equ 4Bh
 KEY_RIGHT   equ 4Dh
 KEY_DOWN    equ 50h
+KEY_T       equ 14h                 ; debug key: set time to 5 s
+KEY_C       equ 2Eh                 ; debug key: set coins to 99
 
 ; Sprite constants & flags (Module 4 - Noor)
 SPR_NCHARS  equ 9
@@ -83,3 +85,14 @@ GOOMBA_SPD  equ 0080h               ; 0.5 px/frame
 KOOPA_SPD   equ 00C0h               ; 0.75 px/frame
 SHELL_SPD   equ 0300h               ; 3.0 px/frame
 MUSH_SPD    equ 0100h               ; 1.0 px/frame
+
+; Game state machine constants (Section 5.12, Phase 5)
+ST_TITLE    equ 0
+ST_PLAYING  equ 1
+ST_PAUSED   equ 2
+ST_DYING    equ 3
+ST_LIFELOST equ 4
+ST_WIN      equ 5
+ST_COMPLETE equ 6
+ST_GAMEOVER equ 7
+ST_EXIT     equ 8

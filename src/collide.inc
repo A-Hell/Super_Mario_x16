@@ -89,25 +89,28 @@ MoveMarioAndCollide:
         mov cx, ax                  ; CX = Mario height (16 or 32)
 
         ; ---- 1. Horizontal move & wall collision ----
-        mov ax, [mario_x]
-        add ax, [mario_vx]
-        mov [mario_x], ax
-        push ax
-        call FP_ToInt               ; AX = new mx_int
+        mov ax, [mario_vx]
+        add [mx_frac], al           ; add 8-bit fractional velocity
+        mov al, ah
+        cbw                         ; sign-extend whole-pixel delta
+        adc [mx_int], ax            ; add whole pixels + carry
+
+        mov ax, [mx_int]
         cmp ax, 0
         jge .check_right_end
         xor ax, ax
-        mov word [mario_x], 0
+        mov [mx_int], ax
+        mov byte [mx_frac], 0
         mov word [mario_vx], 0
         jmp .horiz_ready
 .check_right_end:
         cmp ax, (MAP_W * 16) - 16   ; 944
         jle .horiz_ready
         mov ax, (MAP_W * 16) - 16
-        mov word [mario_x], ((MAP_W * 16) - 16) * 256
+        mov [mx_int], ax
+        mov byte [mx_frac], 0
         mov word [mario_vx], 0
 .horiz_ready:
-        mov [mx_int], ax
 
         cmp word [mario_vx], 0
         je near .vert_move
@@ -126,8 +129,7 @@ MoveMarioAndCollide:
         and bx, 0FFF0h              ; snap left of wall tile: (tile_x) - 14
         sub bx, 14
         mov [mx_int], bx
-        shl bx, 8
-        mov [mario_x], bx
+        mov byte [mx_frac], 0
         mov word [mario_vx], 0
         jmp near .vert_move
 
@@ -145,8 +147,7 @@ MoveMarioAndCollide:
         and bx, 0FFF0h              ; snap right of wall tile: (tile_x + 16) - 2
         add bx, 14
         mov [mx_int], bx
-        shl bx, 8
-        mov [mario_x], bx
+        mov byte [mx_frac], 0
         mov word [mario_vx], 0
 
 .vert_move:

@@ -7,6 +7,7 @@ frame:      dw 0                    ; frame counter for sprite blink (Module 4)
 rowoff:     dw 0                    ; temp row offset for DrawSpriteRow (Module 4)
 camera_x:   dw 0
 mx_int:     dw 32                   ; Mario whole-pixel world x (Module 6)
+mx_frac:    db 0                    ; Mario 8-bit fractional x (0..255)
 
 ; ---- Shared game variable groups ----
 my_int:         dw 144              ; Mario whole-pixel world y (row 9 = 9*16)
@@ -32,6 +33,12 @@ score_hi:   dw 0                    ; 32-bit score high word
 state:      db 0
 menu_choice: db 0                   ; 0 = START GAME, 1 = EXIT (Phase 3 - Rayan)
 time_bonus:  dw 0                   ; level complete time*50 bonus (Phase 3 - Rayan)
+state_timer: dw 0                   ; frame counter for timed states (Phase 5 - Rayan)
+prev_up:     db 0                   ; edge-trigger state for Up arrow
+prev_down:   db 0                   ; edge-trigger state for Down arrow
+prev_enter:  db 0                   ; edge-trigger state for Enter
+prev_esc:    db 0                   ; edge-trigger state for Esc
+prev_p:      db 0                   ; edge-trigger state for P
 
 ; ---- Level map buffers (Module 3) ----
 level_orig: times MAP_SIZE db 0     ; never modified after InitMap

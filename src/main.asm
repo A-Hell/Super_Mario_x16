@@ -13,64 +13,20 @@
 start:
         call InitMap
         call ResetMap
+        call InitEnemies            ; initialize enemy table
         call InitSprites            ; convert ASCII sprites to palette indices
         call AllocFrameBuffer       ; reserve off-screen frame buffer (if available)
         call InstallKeyboard        ; hook INT 09h for multi-key input
         call InstallTimer           ; hook INT 1Ch for steady frame timing
 
         call SetMode13h             ; enter VGA Mode 13h (320x200, 256 colours)
+        mov byte [state], ST_TITLE  ; start on Title screen
 
 .loop:
         call WaitNextTick           ; wait for next INT 1Ch timer tick
-        call UpdateClock            ; decrement game_time once per real second
-
-        ; Exit when Esc is held in key_table
-        cmp byte [key_table + KEY_ESC], 1
-        je near .exit
-
-        ; Clear frame buffer and draw level + live key states (Phase 3 test)
-        push word COL_SKY
-        call ClearFrame
-
-        push word [camera_x]
-        call DrawMap
-
-        call DrawHUD                ; draw top 16px HUD strip (Section 5.14)
-
-        ; Show Right, Shift, Space held states (1 = held, 0 = released)
-        xor ah, ah
-        mov al, [key_table + KEY_RIGHT]
-        push word 8
-        push word 24
-        push ax
-        push word 1
-        push word COL_WHITE
-        call DrawNumber
-
-        xor ah, ah
-        mov al, [key_table + KEY_LSHIFT]
-        push word 24
-        push word 24
-        push ax
-        push word 1
-        push word COL_YELLOW
-        call DrawNumber
-
-        xor ah, ah
-        mov al, [key_table + KEY_SPACE]
-        push word 40
-        push word 24
-        push ax
-        push word 1
-        push word COL_LGREEN
-        call DrawNumber
-
-        ; Copy off-screen frame buffer to VGA memory if allocated
-        cmp word [fbseg], 0
-        je .no_flip
-        call FlipFrame
-.no_flip:
-        jmp near .loop
+        call RunStateMachine        ; execute current state (Section 5.12)
+        cmp byte [state], ST_EXIT
+        jne near .loop
 
 .exit:
         call RestoreTimer           ; restore original INT 1Ch before DOS exit
@@ -93,4 +49,5 @@ start:
 %include "timer.inc"
 %include "mod13hud.inc"
 %include "screens.inc"
+%include "states.inc"
 %include "data.inc"
