@@ -25,6 +25,14 @@ key_table:      times 128 db 0      ; 1 byte per scan code (1 = held, 0 = releas
 old_int09_off:  dw 0                ; saved original INT 09h offset
 old_int09_seg:  dw 0                ; saved original INT 09h segment
 
+; ---- Timer & game clock (Phase 3 - Armaghan) ----
+old_int1c_off:  dw 0                ; saved original INT 1Ch offset (must precede seg)
+old_int1c_seg:  dw 0                ; saved original INT 1Ch segment
+tick_count:     dw 0                ; incremented by TimerISR (~18.2 Hz)
+prev_tick:      dw 0                ; last tick processed by WaitNextTick
+sec_ticks:      db 0                ; sub-second tick counter (0..17)
+game_time:      dw 300              ; countdown clock in seconds (300..0)
+
 ; ---- Enemy table (Phase 2 - Rayan) ----
 enemies:    times (MAX_ENEMIES * EN_SIZE) db 0
 

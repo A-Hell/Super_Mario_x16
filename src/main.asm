@@ -16,17 +16,13 @@ start:
         call InitSprites            ; convert ASCII sprites to palette indices
         call AllocFrameBuffer       ; reserve off-screen frame buffer (if available)
         call InstallKeyboard        ; hook INT 09h for multi-key input
+        call InstallTimer           ; hook INT 1Ch for steady frame timing
 
         call SetMode13h             ; enter VGA Mode 13h (320x200, 256 colours)
 
 .loop:
-        ; Wait for next BIOS timer tick (0040h:006Ch) for steady pacing
-        mov ax, 0040h
-        mov es, ax
-        mov ax, [es:006Ch]
-        cmp ax, [last_tick]
-        je .loop
-        mov [last_tick], ax
+        call WaitNextTick           ; wait for next INT 1Ch timer tick
+        call UpdateClock            ; decrement game_time once per real second
 
         ; Exit when Esc is held in key_table
         cmp byte [key_table + KEY_ESC], 1
@@ -73,6 +69,14 @@ start:
         push word COL_LGREEN
         call DrawNumber
 
+        ; Show 1-second countdown clock (Phase 3 Module 8 test)
+        push word 168
+        push word 4
+        push word [game_time]
+        push word 3
+        push word COL_WHITE
+        call DrawNumber
+
         ; Copy off-screen frame buffer to VGA memory if allocated
         cmp word [fbseg], 0
         je .no_flip
@@ -81,6 +85,7 @@ start:
         jmp near .loop
 
 .exit:
+        call RestoreTimer           ; restore original INT 1Ch before DOS exit
         call RestoreKeyboard        ; restore original INT 09h before DOS exit
         call RestoreTextMode        ; restore 80x25 text mode (03h)
         mov ax, 4C00h               ; clean DOS exit
@@ -93,9 +98,8 @@ start:
 %include "camera.inc"
 %include "physics.inc"
 %include "keyboard.inc"
+%include "timer.inc"
 %include "mod13hud.inc"
 %include "data.inc"
 
 test_str:   db "WORLD 1-1", 0
-test_x_fp:  dw 32 * 256             ; 8.8 fixed-point world x for Phase 2 test rig
-last_tick:  dw 0                    ; last BIOS tick for frame pacing
