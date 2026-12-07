@@ -24,3 +24,14 @@ COL_DGRAY   equ 8
 COL_LGREEN  equ 10
 COL_YELLOW  equ 14
 COL_WHITE   equ 15
+
+; Keyboard scan codes (Appendix A.3, Phase 1 - Armaghan)
+KEY_ESC     equ 01h
+KEY_ENTER   equ 1Ch
+KEY_P       equ 19h
+KEY_LSHIFT  equ 2Ah
+KEY_SPACE   equ 39h
+KEY_UP      equ 48h
+KEY_LEFT    equ 4Bh
+KEY_RIGHT   equ 4Dh
+KEY_DOWN    equ 50h

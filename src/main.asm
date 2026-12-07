@@ -28,6 +28,13 @@ start:
         push word [camera_x]
         call DrawMap
 
+        ; Phase 1 test: draw text using bitmap font
+        push word 8                 ; x
+        push word 4                 ; y
+        push word test_str          ; string
+        push word COL_WHITE         ; colour
+        call DrawText
+
         ; Wait for any key press before exiting
         xor ah, ah
         int 16h
@@ -38,4 +45,7 @@ start:
 
 %include "mod02vid.inc"
 %include "mod03map.inc"
+%include "mod13hud.inc"
 %include "data.inc"
+
+test_str:   db "WORLD 1-1", 0
