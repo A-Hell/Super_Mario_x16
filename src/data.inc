@@ -17,6 +17,8 @@ coins:      db 0                    ; coin counter (0..99, 100 = +1 life)
 score_lo:   dw 0                    ; 32-bit score low word (max 999,999)
 score_hi:   dw 0                    ; 32-bit score high word
 state:      db 0
+menu_choice: db 0                   ; 0 = START GAME, 1 = EXIT (Phase 3 - Rayan)
+time_bonus:  dw 0                   ; level complete time*50 bonus (Phase 3 - Rayan)
 
 ; ---- Level map buffers (Module 3) ----
 level_orig: times MAP_SIZE db 0     ; never modified after InitMap

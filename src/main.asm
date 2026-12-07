@@ -88,4 +88,5 @@ start:
 %include "keyboard.inc"
 %include "timer.inc"
 %include "mod13hud.inc"
+%include "screens.inc"
 %include "data.inc"
