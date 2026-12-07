@@ -20,8 +20,10 @@ state:      db 0
 level_orig: times MAP_SIZE db 0     ; never modified after InitMap
 level_work: times MAP_SIZE db 0     ; working copy reset by ResetMap
 
-; ---- Keyboard state table (Phase 1 - Armaghan) ----
-key_table:  times 128 db 0          ; 1 byte per scan code (1 = held, 0 = released)
+; ---- Keyboard state table (Phase 1 & 3 - Armaghan) ----
+key_table:      times 128 db 0      ; 1 byte per scan code (1 = held, 0 = released)
+old_int09_off:  dw 0                ; saved original INT 09h offset
+old_int09_seg:  dw 0                ; saved original INT 09h segment
 
 ; ---- Enemy table (Phase 2 - Rayan) ----
 enemies:    times (MAX_ENEMIES * EN_SIZE) db 0
