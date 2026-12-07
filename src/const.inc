@@ -35,3 +35,9 @@ KEY_UP      equ 48h
 KEY_LEFT    equ 4Bh
 KEY_RIGHT   equ 4Dh
 KEY_DOWN    equ 50h
+
+; Sprite constants & flags (Module 4 - Noor)
+SPR_NCHARS  equ 9
+F_MIRROR    equ 1
+F_STRETCH   equ 2
+F_BLINK     equ 4

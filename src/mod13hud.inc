@@ -1,5 +1,5 @@
 ; mod13hud.inc - Module 13 (Phase 1): Bitmap font and text drawing
-; Procedures: DrawChar, DrawText
+; Procedures: DrawChar, DrawText, DrawNumber
 ; Data: font_8x8 (8x8 monochrome bitmap font, ASCII 32..90)
 
 ; ------------------------------------------------------------
@@ -109,6 +109,63 @@ DrawText:
         pop ax
         pop bp
         ret 8
+
+; ------------------------------------------------------------
+; DrawNumber(x, y, value, min_digits, colour)
+; Purpose : Convert unsigned 16-bit value to decimal via repeated
+;           division by 10 (push remainders, pop in reverse) and draw.
+; Inputs  : [bp+12]=x, [bp+10]=y, [bp+8]=value, [bp+6]=min_digits, [bp+4]=colour
+; Outputs : None
+; Regs    : None changed
+; ------------------------------------------------------------
+DrawNumber:
+        push bp
+        mov bp, sp
+        push ax
+        push bx
+        push cx
+        push dx
+        push si
+
+        mov ax, [bp+8]              ; AX = number to convert
+        mov bx, 10                  ; divisor = 10
+        xor cx, cx                  ; CX = digit count
+
+.div_loop:
+        xor dx, dx                  ; clear DX before 16-bit DIV
+        div bx                      ; AX = quotient, DX = remainder (0..9)
+        add dl, '0'                 ; convert remainder to ASCII
+        push dx                     ; push digit onto stack
+        inc cx
+        test ax, ax                 ; more digits left?
+        jnz .div_loop
+
+.pad_loop:
+        cmp cx, [bp+6]              ; pad with '0' up to min_digits
+        jae .draw_loop
+        push word '0'
+        inc cx
+        jmp .pad_loop
+
+.draw_loop:
+        mov si, [bp+12]             ; SI = current x
+.pop_digit:
+        pop ax                      ; pop digit in reverse (MSB first)
+        push si                     ; x
+        push word [bp+10]           ; y
+        push ax                     ; ASCII digit
+        push word [bp+4]            ; colour
+        call DrawChar
+        add si, 8                   ; advance 8 pixels
+        loop .pop_digit
+
+        pop si
+        pop dx
+        pop cx
+        pop bx
+        pop ax
+        pop bp
+        ret 10
 
 ; ------------------------------------------------------------
 ; 8x8 Bitmap Font Table (ASCII 32 ' ' through 90 'Z')

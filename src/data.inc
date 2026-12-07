@@ -2,7 +2,11 @@
 
 ; ---- Video & Camera variables ----
 drawseg:    dw VIDEO_SEG
+fbseg:      dw 0                    ; off-screen frame buffer segment (Module 5)
+frame:      dw 0                    ; frame counter for sprite blink (Module 4)
+rowoff:     dw 0                    ; temp row offset for DrawSpriteRow (Module 4)
 camera_x:   dw 0
+mx_int:     dw 32                   ; Mario whole-pixel world x (Module 6)
 
 ; ---- Shared game variable groups ----
 mario_x:    dw 32
