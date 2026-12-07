@@ -9,11 +9,23 @@ camera_x:   dw 0
 mx_int:     dw 32                   ; Mario whole-pixel world x (Module 6)
 
 ; ---- Shared game variable groups ----
-mario_x:    dw 32
-mario_y:    dw 160
-hp:         db 1
-lives:      db 3                    ; starting lives (max 99)
-coins:      db 0                    ; coin counter (0..99, 100 = +1 life)
+my_int:         dw 144              ; Mario whole-pixel world y (row 9 = 9*16)
+mario_x:        dw 32 * 256         ; 8.8 fixed-point world x
+mario_y:        dw 144 * 256        ; 8.8 fixed-point world y
+mario_vx:       dw 0                ; 8.8 horizontal velocity
+mario_vy:       dw 0                ; 8.8 vertical velocity
+on_ground:      db 1                ; 1 = standing on solid ground, 0 = in air
+mario_facing:   db 0                ; 0 = facing right, 1 = facing left
+mario_pose:     db 0                ; 0 = stand, 1 = run, 2 = jump
+invuln_timer:   db 0                ; 2-second invulnerability counter (frames)
+stomp_chain:    db 0                ; consecutive stomps in one jump
+jump_held_prev: db 0                ; previous frame Space state (no auto-jump)
+prev_my_int:    dw 144              ; previous frame my_int (for stomp test)
+flag_touched:   db 0                ; 1 when Mario overlaps flag pole tile
+pit_fell:       db 0                ; 1 when Mario falls below map (y >= 192)
+hp:             db 1
+lives:          db 3                ; starting lives (max 99)
+coins:          db 0                ; coin counter (0..99, 100 = +1 life)
 score_lo:   dw 0                    ; 32-bit score low word (max 999,999)
 score_hi:   dw 0                    ; 32-bit score high word
 state:      db 0

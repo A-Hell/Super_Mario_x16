@@ -1,5 +1,5 @@
-; physics.inc - Module 9 (Phase 2): 8.8 fixed-point math helpers
-; Procedures: FP_ToInt, FP_Clamp, FP_MoveTowardsZero
+; physics.inc - Module 9 (Phase 2 & 4): 8.8 fixed-point helpers & Mario physics
+; Procedures: FP_ToInt, FP_Clamp, FP_MoveTowardsZero, UpdateMarioPhysics
 
 ; ------------------------------------------------------------
 ; FP_ToInt(val)
@@ -70,3 +70,117 @@ FP_MoveTowardsZero:
 .done:
         pop bp
         ret 4
+
+; ------------------------------------------------------------
+; UpdateMarioPhysics
+; Purpose : Update Mario's 8.8 velocities (walk/run, braking, friction,
+;           ground-only jump, variable jump height, gravity), facing,
+;           and animation pose per Section 5.2 and Appendix A.5.
+; Inputs  : Reads key_table, on_ground, jump_held_prev, mario_vx, mario_vy
+; Outputs : Updates mario_vx, mario_vy, on_ground, jump_held_prev,
+;           mario_facing, mario_pose
+; Regs    : None changed
+; ------------------------------------------------------------
+UpdateMarioPhysics:
+        push ax
+        push bx
+        push cx
+
+        ; 1. Choose horizontal speed limit (walk vs run with Left Shift)
+        mov bx, MAX_WALK
+        cmp byte [key_table + KEY_LSHIFT], 1
+        jne .check_right
+        mov bx, MAX_RUN
+
+.check_right:
+        ; 2. Horizontal acceleration, braking, and friction
+        mov ax, [mario_vx]
+        cmp byte [key_table + KEY_RIGHT], 1
+        jne .check_left
+
+        mov byte [mario_facing], 0
+        cmp ax, 0
+        jge .accel_right
+        add ax, WALK_ACCEL          ; extra step for faster braking
+.accel_right:
+        add ax, WALK_ACCEL
+        jmp near .clamp_vx
+
+.check_left:
+        cmp byte [key_table + KEY_LEFT], 1
+        jne .apply_friction
+
+        mov byte [mario_facing], 1
+        cmp ax, 0
+        jle .accel_left
+        sub ax, WALK_ACCEL          ; extra step for faster braking
+.accel_left:
+        sub ax, WALK_ACCEL
+        jmp near .clamp_vx
+
+.apply_friction:
+        push ax
+        push word FRICTION
+        call FP_MoveTowardsZero
+
+.clamp_vx:
+        mov cx, bx
+        neg cx                      ; CX = -max_speed
+        push ax
+        push cx
+        push bx
+        call FP_Clamp
+        mov [mario_vx], ax
+
+        ; 3. Ground-only jump and variable jump height
+        mov al, [key_table + KEY_SPACE]
+        cmp al, 1
+        jne .space_released
+
+        cmp byte [jump_held_prev], 0
+        jne .after_jump
+        cmp byte [on_ground], 1
+        jne .after_jump
+        mov word [mario_vy], JUMP_VEL
+        mov byte [on_ground], 0
+        jmp .after_jump
+
+.space_released:
+        ; If rising faster than JUMP_CUT, cap upward speed to JUMP_CUT
+        cmp word [mario_vy], JUMP_CUT
+        jge .after_jump
+        mov word [mario_vy], JUMP_CUT
+
+.after_jump:
+        mov al, [key_table + KEY_SPACE]
+        mov [jump_held_prev], al
+
+        ; 4. Gravity and fall-speed clamp
+        mov ax, [mario_vy]
+        add ax, GRAVITY
+        push ax
+        push word JUMP_VEL
+        push word MAX_FALL
+        call FP_Clamp
+        mov [mario_vy], ax
+
+        ; 5. Choose Mario pose: 2 = jump (in air), 1 = run, 0 = stand
+        cmp byte [on_ground], 0
+        jne .ground_pose
+        mov byte [mario_pose], 2
+        jmp .done_phys
+
+.ground_pose:
+        cmp word [mario_vx], 0
+        je .stand_pose
+        mov byte [mario_pose], 1
+        jmp .done_phys
+
+.stand_pose:
+        mov byte [mario_pose], 0
+
+.done_phys:
+        pop cx
+        pop bx
+        pop ax
+        ret
