@@ -19,8 +19,13 @@ InitEnemies:
         pop es
         mov si, enemies_init
         cmp byte [current_level], 2
-        jne .copy
-        mov si, enemies_init_2
+        je .lvl2
+        cmp byte [current_level], 3
+        je .lvl3
+        jmp .copy
+.lvl2:  mov si, enemies_init_2
+        jmp .copy
+.lvl3:  mov si, enemies_init_3
 .copy:
         mov di, enemies
         mov cx, MAX_ENEMIES * EN_SIZE
@@ -214,14 +219,16 @@ UpdateEnemies:
         mov byte [si + EN_XFRAC], 0
         mov dx, ax
         xor byte [si + EN_DIR], 1   ; reverse direction
-        jmp .move_v
+        jmp near .move_v
 
 .chk_koopa_edge:
-        ; Walking Koopa turns around at platform edges
+        ; Walking Koopa turns around at platform edges (only when grounded)
         cmp byte [si + EN_TYPE], ENT_KOOPA
-        jne .move_v
+        jne .chk_enemy_bump
         cmp byte [si + EN_STATE], ENS_WALK
-        jne .move_v
+        jne .chk_enemy_bump
+        cmp word [si + EN_VY], 0
+        jne .chk_enemy_bump
 
         mov ax, dx
         cmp byte [si + EN_DIR], 0
@@ -233,20 +240,68 @@ UpdateEnemies:
 .edge_test:
         mov bx, [si + EN_Y]
         add bx, 16                  ; 1 px below feet
-        mov ax, dx
-        cmp byte [si + EN_DIR], 0
-        je .edge_left2
-        add ax, 16
-        jmp .edge_call
-.edge_left2:
-        dec ax
-.edge_call:
         push ax
         push bx
         call IsSolid
         test ax, ax
-        jnz .move_v
+        jnz .chk_enemy_bump
         xor byte [si + EN_DIR], 1   ; turn at ledge
+
+.chk_enemy_bump:
+        ; Walking Goomba/Koopa turns around when bumping another active enemy
+        cmp byte [si + EN_STATE], ENS_WALK
+        jne near .move_v
+
+        mov di, enemies
+        mov dx, MAX_ENEMIES
+.bump_loop:
+        cmp di, si
+        je near .bump_next
+        cmp byte [di + EN_TYPE], ENT_NONE
+        je near .bump_next
+        cmp byte [di + EN_STATE], ENS_IDLE
+        je near .bump_next
+        cmp byte [di + EN_TYPE], ENT_GOOMBA
+        jne .bump_rect
+        cmp byte [di + EN_STATE], ENS_FLAT
+        je near .bump_next
+
+.bump_rect:
+        push word [si + EN_X]
+        push word [si + EN_Y]
+        push word 16
+        push word 16
+        push word [di + EN_X]
+        push word [di + EN_Y]
+        push word 16
+        push word 16
+        call RectOverlap
+        test ax, ax
+        jz .bump_next
+
+        ; Separate and face away from each other
+        mov ax, [si + EN_X]
+        cmp ax, [di + EN_X]
+        jge .bump_right
+        mov byte [si + EN_DIR], 0
+        dec word [si + EN_X]
+        cmp byte [di + EN_STATE], ENS_WALK
+        jne .move_v
+        mov byte [di + EN_DIR], 1
+        jmp .move_v
+
+.bump_right:
+        mov byte [si + EN_DIR], 1
+        inc word [si + EN_X]
+        cmp byte [di + EN_STATE], ENS_WALK
+        jne .move_v
+        mov byte [di + EN_DIR], 0
+        jmp .move_v
+
+.bump_next:
+        add di, EN_SIZE
+        dec dx
+        jnz near .bump_loop
 
 .move_v:
         mov ax, [si + EN_VY]

@@ -122,6 +122,35 @@ enemies_init_2:
         ; 6..7: unused slots
         times (2 * EN_SIZE) db 0
 
+; World 1-3 initial enemy layout (4 Goombas, 2 Koopas, 2 empty slots)
+enemies_init_3:
+        ; 0: Goomba at col 9
+        db ENT_GOOMBA, ENS_IDLE
+        dw 144, 144, GOOMBA_SPD, 0
+        db 0, 0, 0, 0, 0, 0
+        ; 1: Goomba at col 22
+        db ENT_GOOMBA, ENS_IDLE
+        dw 352, 144, GOOMBA_SPD, 0
+        db 0, 0, 0, 0, 0, 0
+        ; 2: Koopa at col 30
+        db ENT_KOOPA, ENS_IDLE
+        dw 480, 144, KOOPA_SPD, 0
+        db 0, 0, 0, 0, 0, 0
+        ; 3: Goomba at col 39
+        db ENT_GOOMBA, ENS_IDLE
+        dw 624, 144, GOOMBA_SPD, 0
+        db 0, 0, 0, 0, 0, 0
+        ; 4: Koopa at col 42
+        db ENT_KOOPA, ENS_IDLE
+        dw 672, 144, KOOPA_SPD, 0
+        db 0, 0, 0, 0, 0, 0
+        ; 5: Goomba at col 45
+        db ENT_GOOMBA, ENS_IDLE
+        dw 720, 144, GOOMBA_SPD, 0
+        db 0, 0, 0, 0, 0, 0
+        ; 6..7: unused slots
+        times (2 * EN_SIZE) db 0
+
 ; ---- Stomp chain points table (Section 5.4, Phase 2 - Rayan) ----
 stomp_table: dw 100, 200, 400, 500, 800, 1000, 2000, 4000, 5000, 8000
 

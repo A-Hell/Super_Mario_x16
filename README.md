@@ -4,11 +4,11 @@ EL2003 — Computer Organization and Assembly Language (Semester Project)
 
 ## Team Members & Module Ownership
 
-| Member | Roll Number | Role | Modules Built |
-| :--- | :--- | :--- | :--- |
-| **Noor** | `25F-XXXX` | Graphics Engineer | Modules 1–6 (Skeleton, Video Mode 13h, Map/Tiles, Sprites, Frame Buffer, Camera, Entity Rendering) |
-| **Rayan** | `25F-XXXX` | Rules & Flow Lead | Modules 11, 13–15 (Bitmap Font, Decimal Conversion, HUD, Screens, Enemies & Shells, State Machine, Win/Lose/Reset) |
-| **Armaghan** | `25F-XXXX` | Systems & Physics Lead | Modules 7–10, 12 (Keyboard ISR, Timer & Clock, 8.8 Fixed-Point Physics, Tile & Entity Collision, Blocks/Coins/Mushroom, Debug Keys) |
+| Member       | Roll Number | Role                   | Modules Built                                                                                                                       |
+| :----------- | :---------- | :--------------------- | :---------------------------------------------------------------------------------------------------------------------------------- |
+| **Noor**     | `25F-0074`  | Graphics Engineer      | Modules 1–6 (Skeleton, Video Mode 13h, Map/Tiles, Sprites, Frame Buffer, Camera, Entity Rendering)                                  |
+| **Rayan**    | `25F-0797`  | Rules & Flow Lead      | Modules 11, 13–15 (Bitmap Font, Decimal Conversion, HUD, Screens, Enemies & Shells, State Machine, Win/Lose/Reset)                  |
+| **Armaghan** | `25F-0001`  | Systems & Physics Lead | Modules 7–10, 12 (Keyboard ISR, Timer & Clock, 8.8 Fixed-Point Physics, Tile & Entity Collision, Blocks/Coins/Mushroom, Debug Keys) |
 
 ---
 
@@ -80,7 +80,7 @@ The game is driven by a state variable (`state`) and a jump table (`state_table`
 4. **Parallax Clouds & Bushes:** Background clouds and bushes scroll at half camera speed (`camera_x / 2`) behind the level tiles (`DrawBackdrop` in `src/render.inc`).
 5. **PC Speaker Sound Effects:** Non-blocking PIT Channel 2 (`port 42h/43h/61h`) frequency sweeps for jumping, coins, brick breaks, mushrooms, stomps, kicks, damage, death, and flag pole win (`src/sound.inc`).
 6. **Saved High Score:** Loads and saves the 32-bit all-time high score in `HISCORE.DAT` via DOS `INT 21h` (`src/hiscore.inc`) and displays it on Title, Level Complete, and Game Over screens.
-7. **Second Level (World 1-2) & Level Select:** Select between World 1-1 and World 1-2 from the Level Select menu (`src/screens.inc`, `src/states.inc`, `src/mod03map.inc`). Finishing World 1-1 carries score, coins, lives, and HP forward into World 1-2 so the combined total feeds into `HISCORE.DAT`.
+7. **Multiple Levels (World 1-1, 1-2 & 1-3) & Level Select:** Select between World 1-1 (daytime), World 1-2 (night), and World 1-3 (underground/castle) from the Level Select menu (`src/screens.inc`, `src/states.inc`, `src/mod03map.inc`). Completing a level carries score, coins, lives, and HP forward into the next level so the cumulative total feeds into `HISCORE.DAT`.
 
 ---
 

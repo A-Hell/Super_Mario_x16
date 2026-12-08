@@ -150,7 +150,12 @@ StateLevelSelect:
         call KeyJustPressed
         test ax, ax
         jz .chk_down
-        xor byte [lvl_choice], 1
+        cmp byte [lvl_choice], 0
+        je .wrap_up
+        dec byte [lvl_choice]
+        jmp .chk_down
+.wrap_up:
+        mov byte [lvl_choice], 2
 
 .chk_down:
         push word KEY_DOWN
@@ -158,7 +163,10 @@ StateLevelSelect:
         call KeyJustPressed
         test ax, ax
         jz .chk_esc
-        xor byte [lvl_choice], 1
+        inc byte [lvl_choice]
+        cmp byte [lvl_choice], 3
+        jb .chk_esc
+        mov byte [lvl_choice], 0
 
 .chk_esc:
         push word KEY_ESC
@@ -468,11 +476,11 @@ StateComplete:
         test ax, ax
         jz .done
 
-        cmp byte [current_level], 1
-        jne .back_title
+        cmp byte [current_level], 3
+        jae .back_title
 
-        ; Carry forward score, coins, lives, and hp into World 1-2
-        mov byte [current_level], 2
+        ; Carry forward score, coins, lives, and hp into next level
+        inc byte [current_level]
         mov bl, [hp]
         push bx
         call InitMap

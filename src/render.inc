@@ -275,13 +275,21 @@ DrawWorld:
 
         mov ax, COL_SKY
         cmp byte [current_level], 2
-        jne .clr
-        mov ax, COL_BLUE            ; night sky for World 1-2
+        je .sky2
+        cmp byte [current_level], 3
+        je .sky3
+        jmp .clr
+.sky2:  mov ax, COL_BLUE            ; night sky for World 1-2
+        jmp .clr
+.sky3:  mov ax, COL_BLACK           ; underground/castle theme for World 1-3
 .clr:
         push ax
         call ClearFrame
 
+        cmp byte [current_level], 3
+        je .skip_bg
         call DrawBackdrop
+.skip_bg:
 
         push word [camera_x]
         call DrawMap

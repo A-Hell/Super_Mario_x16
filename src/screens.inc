@@ -198,15 +198,15 @@ DrawLevelSelectScreen:
         call ClearFrame
 
         push word 56
-        push word 40
+        push word 32
         push word 208
-        push word 120
+        push word 136
         push word COL_BLACK
         push word COL_YELLOW
         call DrawBoxBorder
 
         push word 112
-        push word 56
+        push word 46
         push word scr_sel_lvl
         push word COL_YELLOW
         call DrawText
@@ -218,7 +218,7 @@ DrawLevelSelectScreen:
         mov ax, COL_WHITE
 .l1_col:
         push word 124
-        push word 84
+        push word 72
         push word scr_world11
         push ax
         call DrawText
@@ -230,16 +230,32 @@ DrawLevelSelectScreen:
         mov ax, COL_WHITE
 .l2_col:
         push word 124
-        push word 104
+        push word 92
         push word scr_world12
         push ax
         call DrawText
 
+        ; Option 2: WORLD 1-3
+        mov ax, COL_YELLOW
+        cmp byte [lvl_choice], 2
+        je .l3_col
+        mov ax, COL_WHITE
+.l3_col:
+        push word 124
+        push word 112
+        push word scr_world13
+        push ax
+        call DrawText
+
         ; Highlight cursor '>' and underline
-        mov ax, 84
-        cmp byte [lvl_choice], 0
-        je .l_cur
-        mov ax, 104
+        mov ax, 72
+        cmp byte [lvl_choice], 1
+        jb .l_cur
+        ja .l_cur3
+        mov ax, 92
+        jmp .l_cur
+.l_cur3:
+        mov ax, 112
 .l_cur:
         push word 108
         push ax
@@ -255,8 +271,8 @@ DrawLevelSelectScreen:
         push word COL_YELLOW
         call FillRect
 
-        push word 88
-        push word 136
+        push word 108
+        push word 144
         push word scr_esctitle
         push word COL_LGRAY
         call DrawText
@@ -315,8 +331,13 @@ DrawLifeLostScreen:
 
         mov ax, scr_world11
         cmp byte [current_level], 2
-        jne .draw_w
-        mov ax, scr_world12
+        je .w2
+        cmp byte [current_level], 3
+        je .w3
+        jmp .draw_w
+.w2:    mov ax, scr_world12
+        jmp .draw_w
+.w3:    mov ax, scr_world13
 .draw_w:
         push word 124
         push word 52
@@ -456,8 +477,11 @@ DrawLevelCompleteScreen:
         call DrawHighScore
 
         mov ax, scr_enter_lvl2
+        cmp byte [current_level], 1
+        je .draw_msg
+        mov ax, scr_enter_lvl3
         cmp byte [current_level], 2
-        jne .draw_msg
+        je .draw_msg
         mov ax, scr_enter_cont
 .draw_msg:
         push word 56
@@ -562,6 +586,7 @@ scr_resume:      db "PRESS P TO RESUME", 0
 scr_esctitle:    db "ESC FOR TITLE", 0
 scr_world11:     db "WORLD 1-1", 0
 scr_world12:     db "WORLD 1-2", 0
+scr_world13:     db "WORLD 1-3", 0
 scr_sel_lvl:     db "SELECT LEVEL", 0
 scr_livesleft:   db "LIVES LEFT", 0
 scr_lvlcomp:     db "LEVEL COMPLETE!", 0
@@ -575,4 +600,5 @@ scr_lbl_hi:      db "HIGH SCORE", 0
 scr_top_score:   db "TOP SCORE", 0
 scr_enter_cont:  db "PRESS ENTER TO CONTINUE", 0
 scr_enter_lvl2:  db "PRESS ENTER FOR WORLD 1-2", 0
+scr_enter_lvl3:  db "PRESS ENTER FOR WORLD 1-3", 0
 scr_enter_title: db "PRESS ENTER FOR THE TITLE", 0

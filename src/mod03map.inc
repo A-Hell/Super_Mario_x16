@@ -16,8 +16,13 @@ InitMap:
         cld
         mov si, map_src
         cmp byte [current_level], 2
-        jne .start_map
-        mov si, map_src_2
+        je .lvl2
+        cmp byte [current_level], 3
+        je .lvl3
+        jmp .start_map
+.lvl2:  mov si, map_src_2
+        jmp .start_map
+.lvl3:  mov si, map_src_3
 .start_map:
         mov bx, level_orig
         mov dx, MAP_SIZE
@@ -343,3 +348,20 @@ map_src_2:
         db 'GGGGGGGGGG','GGGGG','...','GGGGGGGGGG','G','...','GGGGGGGGGG','GGGGGGGGGG','GGGGGGGG' ; 11
         times MAP_SIZE-($-map_src_2) db 0       ; build error unless exactly 12 rows of 60
         times ($-map_src_2)-MAP_SIZE db 0
+
+; ---- World 1-3 map as text (60 x 12, underground/castle) ----
+map_src_3:
+        db '..........','..........','..........','..........','..........','..........'     ; 0  HUD row
+        db '..........','..........','..........','..........','..........','..........'     ; 1
+        db '..........','..........','..........','..........','..........','.......','|','..' ; 2  pole top
+        db '..........','..........','..........','..........','..........','.......','|','..' ; 3
+        db '..........','..........','BBB?B.....','..........','..........','.......','|','..' ; 4
+        db '..........','M?........','..........','......?...','..........','.......','|','..' ; 5
+        db '.....BBB..','..........','...cccc...','..........','BBB?M.....','...S','...|..'     ; 6
+        db '..........','..........','......[]..','..........','..........','..SS','...|..'     ; 7
+        db '..........','...[]..ccc','......()..','....ccc...','.......[].','.SSS','...|..'     ; 8
+        db '..........','...().....','......()..','..........','.......().','SSSS','...S..'     ; 9
+        db 'GGGGGGGGGG','GGGGGGG...','GGGGGGGGGG','GGGG...GGG','GGGGGGGGGG','GGGGGGGGGG'       ; 10 ground, pits
+        db 'GGGGGGGGGG','GGGGGGG...','GGGGGGGGGG','GGGG...GGG','GGGGGGGGGG','GGGGGGGGGG'       ; 11
+        times MAP_SIZE-($-map_src_3) db 0       ; build error unless exactly 12 rows of 60
+        times ($-map_src_3)-MAP_SIZE db 0

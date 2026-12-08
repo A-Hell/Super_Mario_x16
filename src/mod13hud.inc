@@ -427,8 +427,13 @@ DrawHUD:
         call DrawText
         mov ax, hud_w11
         cmp byte [current_level], 2
-        jne .draw_wstr
-        mov ax, hud_w12
+        je .w2
+        cmp byte [current_level], 3
+        je .w3
+        jmp .draw_wstr
+.w2:    mov ax, hud_w12
+        jmp .draw_wstr
+.w3:    mov ax, hud_w13
 .draw_wstr:
         push word 132
         push word 9
@@ -656,6 +661,7 @@ hud_coins:  db "COINS", 0
 hud_world:  db "WORLD", 0
 hud_w11:    db "1-1", 0
 hud_w12:    db "1-2", 0
+hud_w13:    db "1-3", 0
 hud_time:   db "TIME", 0
 hud_lives:  db "LIVES", 0
 hud_health: db "HEALTH", 0
