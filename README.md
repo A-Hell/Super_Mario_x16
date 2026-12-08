@@ -86,6 +86,6 @@ The game is driven by a state variable (`state`) and a jump table (`state_table`
 
 ## Deviations & Known Limitations
 
-* **Timer Rate (~18.2 Hz):** The game uses the standard BIOS `INT 1Ch` tick (~18.2 ticks/sec, 18 ticks = 1 second) without reprogramming the PIT hardware frequency.
+* **Timer Rate (30 Hz):** `InstallTimer` reprograms PIT Channel 0 to divisor `39772` (`30.00 Hz`, `30` ticks = `1` second) and `RestoreTimer` restores the default `18.2 Hz` divisor (`0` = `65536`) on exit.
 * **Super Mario Sprite:** `DrawMario` uses `F_STRETCH` (vertical 2x scaling of the 16x16 Mario sprites) for 16x32 Super Mario instead of separate 16x32 bitmaps.
 * **Single Level:** Only World 1-1 (60x12 tiles) is included.

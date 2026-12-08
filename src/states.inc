@@ -352,13 +352,13 @@ StateDying:
 
         cmp word [my_int], 200
         jl .done
-        cmp word [state_timer], 24
+        cmp word [state_timer], 40
         jb .done
 
         dec byte [lives]
         cmp byte [lives], 0
         je .game_over
-        mov word [state_timer], 36  ; ~2 seconds for Life-lost screen
+        mov word [state_timer], 60  ; 2 seconds for Life-lost screen at 30 Hz
         mov byte [state], ST_LIFELOST
         jmp .done
 .game_over:
@@ -401,13 +401,13 @@ StateWin:
 
 .tick:
         inc word [state_timer]
-        cmp word [state_timer], 18
+        cmp word [state_timer], 30
         ja .walk_castle
 
         ; Slide down flag pole to row 9 ground (feet at y = 160)
         cmp word [flag_y], 128
         jge .slide_mario
-        add word [flag_y], 5
+        add word [flag_y], 3
         cmp word [flag_y], 128
         jle .slide_mario
         mov word [flag_y], 128
@@ -418,7 +418,7 @@ StateWin:
         mov ax, [my_int]
         cmp ax, bx
         jge .draw
-        add ax, 5
+        add ax, 3
         cmp ax, bx
         jle .set_y
         mov ax, bx
@@ -427,11 +427,11 @@ StateWin:
         jmp .draw
 
 .walk_castle:
-        cmp word [state_timer], 36
+        cmp word [state_timer], 60
         ja .finish_win
         cmp word [mx_int], 944
         jae .draw
-        add word [mx_int], 2
+        inc word [mx_int]
         jmp .draw
 
 .finish_win:

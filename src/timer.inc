@@ -23,6 +23,16 @@ InstallTimer:
         mov ax, 251Ch               ; DOS Set Interrupt Vector (AL = 1Ch)
         int 21h
 
+        ; Reprogram PIT Channel 0 to 30 Hz (1193182 / 39772 = 30.00 Hz)
+        cli
+        mov al, 36h                 ; Channel 0, lobyte/hibyte, mode 3
+        out 43h, al
+        mov ax, 39772               ; 9B5Ch
+        out 40h, al
+        mov al, ah
+        out 40h, al
+        sti
+
         pop es
         pop dx
         pop bx
@@ -40,6 +50,15 @@ RestoreTimer:
         push ax
         push dx
         push ds
+
+        ; Restore PIT Channel 0 to default 18.2 Hz (divisor 0 = 65536)
+        cli
+        mov al, 36h
+        out 43h, al
+        xor al, al
+        out 40h, al
+        out 40h, al
+        sti
 
         mov dx, [old_int1c_off]     ; read offset while DS = CS
         mov ds, [old_int1c_seg]     ; load saved segment last
@@ -92,7 +111,7 @@ WaitNextTick:
 ; ------------------------------------------------------------
 UpdateClock:
         inc byte [sec_ticks]
-        cmp byte [sec_ticks], 18    ; ~18.2 Hz -> 18 ticks per second
+        cmp byte [sec_ticks], 30    ; 30 Hz -> 30 ticks per real second
         jb .done
         mov byte [sec_ticks], 0
         cmp word [game_time], 0

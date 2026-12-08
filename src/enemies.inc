@@ -50,7 +50,7 @@ HurtMario:
         jb .die
 
         mov byte [hp], 1
-        mov byte [invuln_timer], 36 ; ~2 seconds at 18.2 Hz
+        mov byte [invuln_timer], 60 ; 2 seconds at 30 Hz
         add word [my_int], 16       ; keep feet fixed (height 32 -> 16)
         push word 2600
         push word 350
@@ -444,7 +444,7 @@ CheckEnemyCollisions:
         cmp byte [si + EN_TYPE], ENT_GOOMBA
         jne .koopa_stomped
         mov byte [si + EN_STATE], ENS_FLAT
-        mov byte [si + EN_TIMER], 18
+        mov byte [si + EN_TIMER], 30 ; 1 second at 30 Hz
         jmp .next
 
 .koopa_stomped:

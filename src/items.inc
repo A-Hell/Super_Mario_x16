@@ -82,7 +82,7 @@ HandleHeadHitBlock:
         and ax, 0FFF0h
         sub ax, 16
         mov [pop_coin_y], ax
-        mov byte [pop_coin_timer], 10
+        mov byte [pop_coin_timer], 15
         jmp .done
 
 .check_mush_q:

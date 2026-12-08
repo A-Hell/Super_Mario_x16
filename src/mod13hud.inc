@@ -567,7 +567,7 @@ SpawnPopup:
         loop .find
         mov si, popups              ; overwrite slot 0 if full
 .use:
-        mov byte [si], 14           ; 14 frames (~0.75 s)
+        mov byte [si], 20           ; 20 frames (~0.67 s at 30 Hz)
         mov ax, [bp+8]
         mov [si + 2], ax
         mov ax, [bp+6]

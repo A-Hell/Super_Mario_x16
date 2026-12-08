@@ -73,9 +73,9 @@ ENS_SLIDE   equ 3
 MAX_SCORE_HI equ 000Fh
 MAX_SCORE_LO equ 423Fh
 
-; Physics constants in 8.8 fixed-point (Appendix A.5)
-WALK_ACCEL  equ 0020h               ; 0.125 px/frame
-FRICTION    equ 0040h               ; 0.25 px/frame (crisp stop at 18.2 Hz)
+; Physics constants in 8.8 fixed-point (tuned for snappy 30 Hz feel)
+WALK_ACCEL  equ 0060h               ; 0.375 px/frame
+FRICTION    equ 0050h               ; 0.3125 px/frame
 MAX_WALK    equ 0180h               ; 1.5 px/frame
 MAX_RUN     equ 0280h               ; 2.5 px/frame (hold Left Shift)
 GRAVITY     equ 0040h               ; 0.25 px/frame
